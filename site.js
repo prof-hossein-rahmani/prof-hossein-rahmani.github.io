@@ -69,6 +69,10 @@ const themeTopics={'Trustworthy, Privacy-Preserving and Secure AI':['Trustworthy
 const coreRanks={CVPR:'A*',ICCV:'A*',ECCV:'A*',NeurIPS:'A*',ICML:'A*',ICLR:'A*','ACM MM':'A*',AAAI:'A*',ICRA:'A*',ICPR:'B'};
 let topic='',limit=6,filtered=[];
 const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+function presentationLabel(p) {
+  const note = distinction(p);
+  return note ? 'Conference (' + (note === 'Oral' ? 'oral' : note) + ')' : '';
+}
 function distinction(p) {
   return ['Oral','Spotlight','Best Scientific Paper Award'].includes(p.note) ? p.note : '';
 }
@@ -79,7 +83,7 @@ function render(reset=true){
  if(sort.value==='older')filtered.sort((a,b)=>a.year-b.year);if(sort.value==='alpha')filtered.sort((a,b)=>a.title.localeCompare(b.title));
  for(const a of $('topics').children)a.setAttribute('aria-pressed',a.dataset.topic===topic);
  const n=filtered.length;$('count').textContent='Showing '+Math.min(n,limit)+' of '+n+(n===1?' publication':' publications');$('reset').hidden=!(q.value||topic||y.value||v.value||sort.value!=='recent');$('export').hidden=!n;
- $('results').innerHTML=filtered.slice(0,limit).map((p,i)=>(sort.value!=='alpha'&&(i===0||filtered[i-1].year!==p.year)?'<h3 class="pub-year">'+p.year+'</h3>':'')+'<article><div class="venue">'+p.venue+' '+p.year+(distinction(p)?'<span class="distinction">'+distinction(p)+'</span>':'<small>'+(journals[p.venue]?'Journal':'Conference')+'</small>')+'</div><div><h3><a class="title" href="'+(p.url||p.preprint||p.record)+'">'+p.title+'</a></h3><p>'+p.authors.replace(/\b(?:Hossein|H) Rahmani\b/g,(_,name)=>'<strong>'+_+'</strong>')+'</p><div class="actions">'+(p.url?'<a href="'+p.url+'">PDF</a>':'')+(p.preprint?'<a href="'+p.preprint+'">arXiv</a>':'')+(p.record?'<a href="'+p.record+'">'+(p.record.includes('scholar.google.com')?'Scholar':'DBLP')+'</a>':'')+resourceLinks(p)+'<button data-id="'+p.id+'">BibTeX</button><span>'+p.topics.join(' · ')+'</span></div></div></article>').join('')||'<p>No papers match these filters. Try a different title, year or author.</p>';
+ $('results').innerHTML=filtered.slice(0,limit).map((p,i)=>(sort.value!=='alpha'&&(i===0||filtered[i-1].year!==p.year)?'<h3 class="pub-year">'+p.year+'</h3>':'')+'<article><div class="venue">'+p.venue+' '+p.year+(distinction(p)?'<span class="distinction">'+presentationLabel(p)+'</span>':'<small>'+(journals[p.venue]?'Journal':'Conference')+'</small>')+'</div><div><h3><a class="title" href="'+(p.url||p.preprint||p.record)+'">'+p.title+'</a></h3><p>'+p.authors.replace(/\b(?:Hossein|H) Rahmani\b/g,(_,name)=>'<strong>'+_+'</strong>')+'</p><div class="actions">'+(p.url?'<a href="'+p.url+'">PDF</a>':'')+(p.preprint?'<a href="'+p.preprint+'">arXiv</a>':'')+(p.record?'<a href="'+p.record+'">'+(p.record.includes('scholar.google.com')?'Scholar':'DBLP')+'</a>':'')+resourceLinks(p)+'<button data-id="'+p.id+'">BibTeX</button><span>'+p.topics.join(' · ')+'</span></div></div></article>').join('')||'<p>No papers match these filters. Try a different title, year or author.</p>';
  $('more').hidden=n<=limit;
 }
 $('results').onclick=e=>{if(e.target.dataset.id)cite(publications.find(p=>p.id===+e.target.dataset.id))};
@@ -148,7 +152,7 @@ function setupResources() {
       const li = document.createElement('li');
       const meta = document.createElement('small'), heading = document.createElement('h4');
       const paper = document.createElement('a'), actions = document.createElement('div');
-      meta.textContent = [p.venue,p.year,distinction(p)].filter(Boolean).join(' · ');
+      meta.textContent = [p.venue,p.year,presentationLabel(p)].filter(Boolean).join(' · ');
       paper.href = p.url || p.preprint || p.record || p.project || p.code;
       paper.textContent = p.resourceName || p.title;
       paper.title = p.title;
