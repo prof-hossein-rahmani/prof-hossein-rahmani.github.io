@@ -1,0 +1,110 @@
+const $=id=>document.getElementById(id);
+const paths={
+ mail:"M2 5h20v14H2z M2 6l10 8 10-8",
+ campus:"M2 9h20L12 3z M5 12v6m5-6v6m4-6v6m5-6v6M2 21h20",
+ menu:"M3 5h18M3 12h18M3 19h18",close:"M5 5l14 14M19 5 5 19",
+ moon:"M21 14A9.4 9.4 0 0 1 10 3 9.5 9.5 0 1 0 21 14Z",
+ sun:"M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4",
+ scholar:"M1 9l11-5 11 5-11 5zM5 11v6q7 5 14 0v-6m3 0v6",
+ orcid:"M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M8 10v6m0-9v.1M11 8v8h2a4 4 0 0 0 0-8z",
+ dblp:"M4 3l9 4v10l-9-4zM11 8l9 4v10l-9-4z",down:"M6 9l6 6 6-6",
+ search:"M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6",
+ download:"M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5",
+ copy:"M9 9h12v12H9z M5 15H3V3h12v2",
+ cube:"M2.7 6.7 12 1.5l9.3 5.2v10.6L12 22.5l-9.3-5.2zM3 7l9 5 9-5m-9 5v10M7.3 4.2l9.4 5.2v5.4",
+ shield:"M12 2 3.5 5v6Q4 18 12 22q8-4 8.5-11V5zM8 12l3 3 5-6",
+ stars:"M10 4c1 6 2 7 8 8-6 1-7 2-8 8-1-6-2-7-8-8 6-1 7-2 8-8ZM18 2v5m-2.5-2.5h5M19 16v5m-2.5-2.5h5",
+ run:"M14 4a1.8 1.8 0 1 1 3.6 0A1.8 1.8 0 1 1 14 4M4 10l3-3 6 1-3 6 5 2v6M13 8l3 4h5M10 14l-4 5H2"
+};
+const icon=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" aria-hidden="true"><path d="'+paths[n]+'"/></svg>';
+document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=icon(e.dataset.i));
+function theme(){let dark=document.documentElement.dataset.theme==='dark';$('theme').innerHTML=icon(dark?'sun':'moon');$('theme').title='Switch to '+(dark?'light':'dark')+' mode';$('theme').setAttribute('aria-label',$('theme').title)}
+theme();$('theme').onclick=()=>{let el=document.documentElement;el.dataset.theme=el.dataset.theme==='dark'?'light':'dark';try{localStorage.hrTheme=el.dataset.theme}catch{}theme();drawWave()};
+function toggleMenu(show){$('nav').classList.toggle('open',show);$('menu').setAttribute('aria-expanded',show);$('menu').innerHTML=icon(show?'close':'menu')}
+$('menu').onclick=()=>toggleMenu(!$('nav').classList.contains('open'));
+document.addEventListener('click',e=>{if(!e.target.closest('#menu')&&$('nav').classList.contains('open'))toggleMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)});
+const nav=[...document.querySelectorAll('nav a')];
+function locate(){let active=nav.filter(a=>$(a.hash.slice(1)).getBoundingClientRect().top<135).pop()||nav[0];if(innerHeight+scrollY>=document.documentElement.scrollHeight-3)active=nav.at(-1);for(const a of nav)if(a===active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}
+window.addEventListener('scroll',locate,{passive:true});
+const news=[
+['Dec 2026','Our paper on <a href="https://arxiv.org/abs/2609.38114">streaming video diffusion</a> was accepted at <b>ICLR 2027</b>.'],
+['Dec 2026','I gave an invited talk on <em>Towards Trustworthy AI Systems</em> at the University of Oslo’s Integreat seminar.'],
+['Nov 2026','Lancaster hosted <a href="https://bmvc2026.bmva.org/">BMVC 2026</a>, where I served as Programme Chair.'],
+['Oct 2026','I received the <b>Outstanding Associate Editor Award</b> from ACM Computing Surveys.'],
+['Oct 2026','I gave a keynote on privacy, copyright and security in AI systems at IWOP 2026.'],
+['Sep 2026','Our work on <a href="https://arxiv.org/abs/2606.02432">dexterous grasp generation</a> was accepted at NeurIPS 2026.'],
+['Jun 2026','Five papers were accepted at ECCV 2026, including a spotlight on controllable human motion generation.'],
+['May 2026','ICML 2026 accepted our work on jailbreak attacks and one-shot action recognition.'],
+['Apr 2026','IEEE Transactions on Robotics accepted our paper on object pose estimation.'],
+['Mar 2026','Our work on zero-shot action recognition was accepted at IEEE TPAMI.'],
+['Feb 2026','CVPR 2026 accepted DiffGraph and our study of activity recognition from muscle signals.'],
+['Feb 2026','I represented Lancaster University at the AI Impact Summit in India.'],
+['Jan 2026','Two papers were accepted by the International Journal of Computer Vision.'],
+['Oct 2025','IJCV accepted our survey of deep learning for object pose estimation.'],
+['Sep 2025','NeurIPS accepted our work on zero-shot action recognition.'],
+['Jun 2025','We had three papers accepted at ICCV 2025, including our work on input privacy.'],
+['Apr 2025','ACM Computing Surveys accepted our survey of AI-generated content across data modalities.'],
+['Mar 2025','IEEE TPAMI accepted our study of 9-DoF object pose estimation.'],
+['Feb 2025','Two papers were accepted at CVPR 2025.'],
+['Jan 2025','Our group had papers accepted at ICLR and ICRA.']];
+function showNews(all=false){$('news').innerHTML=news.slice(0,all?news.length:4).map(([d,t])=>'<li><time>'+d+'</time><div>'+t+'</div></li>').join('');$('moreNews').innerHTML=(all?'Show less':'View all news')+icon('down');$('moreNews').setAttribute('aria-expanded',all)}
+showNews();$('moreNews').onclick=()=>showNews($('moreNews').getAttribute('aria-expanded')!=='true');
+const journals={'PR':'Pattern Recognition','IJCV':'International Journal of Computer Vision','TPAMI':'IEEE Transactions on Pattern Analysis and Machine Intelligence','T-RO':'IEEE Transactions on Robotics','CSUR':'ACM Computing Surveys','TMM':'IEEE Transactions on Multimedia','TIP':'IEEE Transactions on Image Processing','TGRS':'IEEE Transactions on Geoscience and Remote Sensing'};
+const conferences={'ICLR':'International Conference on Learning Representations','CVPR':'IEEE/CVF Conference on Computer Vision and Pattern Recognition','ICCV':'IEEE International Conference on Computer Vision','ECCV':'European Conference on Computer Vision','NeurIPS':'Advances in Neural Information Processing Systems','ICML':'International Conference on Machine Learning','ICRA':'IEEE International Conference on Robotics and Automation','ACM MM':'ACM International Conference on Multimedia','ICPR':'International Conference on Pattern Recognition','AAAI':'AAAI Conference on Artificial Intelligence'};
+function bib(p){
+ const journal=journals[p.venue],name=p.authors.split(',')[0].split(' ').pop()+p.year+p.title.split(/[ :-]/)[0]+p.id;
+ return '@'+(journal?'article':'inproceedings')+'{'+name+',\n  title = {{'+p.title+'}},\n  author = {'+p.authors.replaceAll(', ',' and ')+'},\n  '+(journal?'journal':'booktitle')+' = {'+(journal||conferences[p.venue]||p.venue)+'},\n  year = {'+p.year+'},\n'+(p.pages?'  pages = {'+p.pages.replace('-','--')+'},\n':'')+'  url = {'+(p.url||p.record||p.preprint)+'}\n}';
+}
+const save=(s,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'application/x-bibtex'}));a.download=name+'.bib';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+let timer;
+async function copy(s,button){let ok=true;try{await navigator.clipboard.writeText(s)}catch{const e=document.createElement('textarea');e.value=s;($('cite').open?$('cite'):document.body).append(e);e.select();ok=document.execCommand('copy');e.remove()}
+clearTimeout(timer);if(button===$('copy')){button.textContent=ok?'Copied':'Select text above';timer=setTimeout(()=>button.innerHTML=icon('copy')+'Copy citation',1800)}else{$('toast').textContent=ok?'Email copied':s;timer=setTimeout(()=>$('toast').textContent='',2500)}}
+$('copyEmail').onclick=()=>copy('h.rahmani@lancaster.ac.uk');
+$('close').onclick=()=>$('cite').close();
+function cite(p){const s=bib(p);$('cite').querySelector('textarea').value=s;$('save').onclick=()=>save(s,'rahmani-'+p.year+'-'+p.id);$('copy').onclick=()=>copy(s,$('copy'));$('cite').showModal()}
+const q=$('query'),y=$('year'),v=$('venue'),sort=$('sort');
+for(const k of ['year','venue'])for(const a of [...new Set(publications.map(p=>p[k]))].sort(k==='year'?(a,b)=>b-a:undefined))$(k).add(new Option(a,a));
+let topic='',limit=6,filtered=[];
+const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+function render(reset=true){
+ if(reset)limit=6;
+ const words=q.value.toLowerCase().trim().split(/\s+/).map(clean);
+ filtered=publications.filter(p=>{const field=clean([p.title,p.authors,p.year,p.venue,journals[p.venue]||conferences[p.venue],...p.topics].join(' '));return (!topic||p.topics.includes(topic))&&(!y.value||p.year===+y.value)&&(!v.value||p.venue===v.value)&&words.every(w=>field.includes(w))});
+ if(sort.value==='older')filtered.sort((a,b)=>a.year-b.year);if(sort.value==='alpha')filtered.sort((a,b)=>a.title.localeCompare(b.title));
+ for(const a of $('topics').children)a.setAttribute('aria-pressed',a.dataset.topic===topic);
+ const n=filtered.length;$('count').textContent='Showing '+Math.min(n,limit)+' of '+n+(n===1?' selected paper':' selected papers');$('reset').hidden=!(q.value||topic||y.value||v.value||sort.value!=='recent');$('export').hidden=!n;
+ $('results').innerHTML=filtered.slice(0,limit).map(p=>'<article><div class="venue">'+p.venue+' '+p.year+'<small>'+(p.note|| (journals[p.venue]?'Journal':'Conference'))+'</small></div><div><h3><a class="title" href="'+(p.url||p.preprint||p.record)+'">'+p.title+'</a></h3><p>'+p.authors.replace('Hossein Rahmani','<strong>Hossein Rahmani</strong>')+'</p><div class="actions">'+(p.url?'<a href="'+p.url+'">PDF</a>':'')+(p.preprint?'<a href="'+p.preprint+'">arXiv</a>':'')+(p.record?'<a href="'+p.record+'">DBLP</a>':'')+'<button data-id="'+p.id+'">BibTeX</button><span>'+p.topics.join(' · ')+'</span></div></div></article>').join('')||'<p>No papers match these filters. Try a different title, year or author.</p>';
+ $('more').hidden=n<=limit;
+}
+$('results').onclick=e=>{if(e.target.dataset.id)cite(publications.find(p=>p.id===+e.target.dataset.id))};
+for(const t of ['',...topics]){const b=document.createElement('button');b.textContent=t||'All topics';b.dataset.topic=t;b.onclick=()=>{topic=t;render()};$('topics').append(b)}
+for(const el of [q,y,v,sort])el.oninput=()=>render();
+function reset(t='',word=''){topic=t;q.value=word;y.value=v.value='';sort.value='recent';render()}
+function jump(t,word){reset(t,word);location.hash='publications';$('publications').scrollIntoView()}
+$('reset').onclick=()=>reset();$('more').onclick=()=>{const old=limit;limit+=8;render(false);$('results').children[old]?.querySelector('a').focus({preventScroll:true})};
+$('export').onclick=()=>save(filtered.map(bib).join('\n\n'),'rahmani-publications');
+render();
+for(const [ix,i,label] of [[3,'shield','Trustworthy AI & Privacy'],[0,'stars','Generative AI'],[1,'cube','3D Vision & Robotics'],[2,'run','Human Motion Analysis']]){
+ const b=document.createElement('button');b.innerHTML='<span>'+icon(i)+'</span>'+label;b.title='Show related papers';b.onclick=()=>jump(topics[ix]);$('areas').append(b)
+}
+const students=['Xiaofei Hui','Zhuoling Li','Haoxuan Qu','Bernard Tomczyk','Qiuchi Xiang'];
+for(const name of students){
+ const n=publications.filter(p=>p.authors.split(', ').includes(name)).length;
+ const row=document.createElement('div');row.className='person';
+ const url='https://www.lancaster.ac.uk/scc/about-us/people/'+name.toLowerCase().replace(' ','-');
+ row.innerHTML='<span class="initials">'+name.split(' ').map(w=>w[0]).join('')+'</span><h3><a href="'+url+'">'+name+'</a></h3>'+(n?'<button class="link">'+n+' joint '+(n===1?'paper':'papers')+'</button>':'<a class="link" href="'+url+'">University profile</a>');
+ if(n)row.querySelector('button').onclick=()=>jump('',name);
+ $('people').append(row)
+}
+const pi='Principal investigator',co='Co-investigator',base='https://research.lancaster-university.uk/en/';
+const grants=[
+['2025–2026','SPRITE+','Accessibility of AI face anti-spoofing for marginalised Australian communities',pi,'EPSRC · £5,000 at Lancaster','sprite-assessing-the-accessibility-of-ai-based-face-anti-spoofing'],
+['2020–2024','TAILOR','Foundations of trustworthy AI through reasoning, learning and optimisation',pi,'European Commission · Horizon 2020 · £107,297 at Lancaster','h2020-foundations-of-trustworthy-ai-integrating-reasoning-learnin'],
+['2019–2024','H-Unique','Using anatomical variation to distinguish individual hands in images',co,'European Research Council · €2.5 million programme','h-unique-in-search-of-uniqueness-harnessing-anatomical-hand-varia'],
+['2022–2023','Station 10','Accelerated Knowledge Transfer Project with Station 10 Ltd',pi,'Innovate UK and Station10 Limited'],
+['2021–2022','Biometric AI','Identifying suspects of serious crime in large datasets using biometrics',co,'Lancaster University','biometric-based-artificial-intelligence-to-identify-suspects-of-s'],
+['2019–2020','FAST','Fast autonomous screening on trains',pi,'In partnership with Digital Rail Limited','fast-autonomous-screening-on-trains'],
+['2018–2019','Healthcare robotics','3D computer vision for automated healthcare monitoring',co,'With Mohammed Bennamoun, principal investigator']];
+function projects(){const filter=$('grantRole').value;$('projects').innerHTML=grants.filter(g=>!filter||g[3]===filter).map(([d,title,desc,role,info,url])=>'<div class="project"><time>'+d+'</time><div><h3><a href="'+base+(url?'projects/'+url+'/':'persons/hossein-rahmani/')+'">'+title+'</a></h3>'+desc+'</div><div><strong>'+role+'</strong><p>'+info+'</p></div></div>').join('')}
+$('grantRole').onchange=projects;projects();locate();
