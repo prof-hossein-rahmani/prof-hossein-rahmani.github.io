@@ -24,6 +24,7 @@ function toggleMenu(show){$('nav').classList.toggle('open',show);$('menu').setAt
 $('menu').onclick=()=>toggleMenu(!$('nav').classList.contains('open'));
 document.addEventListener('click',e=>{if(!e.target.closest('#menu')&&$('nav').classList.contains('open'))toggleMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)});
+if(!document.querySelector('#nav a[href="/"]')){const home=document.createElement('a');home.href='/';home.textContent='Home';document.getElementById('nav').prepend(home)}
 const nav=[...document.querySelectorAll('nav a')];
 function locate(){const path=location.pathname.replace(/index\.html$/,'');for(const a of nav){const u=new URL(a.href);if(u.pathname===path)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
 window.addEventListener('scroll',locate,{passive:true});
