@@ -79,7 +79,7 @@ function distinction(p) {
 function render(reset=true){
  if(reset)limit=6;
  const words=q.value.toLowerCase().trim().split(/\s+/).map(clean);
- filtered=publications.filter(p=>{const field=clean([p.title,p.authors,p.year,p.venue,distinction(p),journals[p.venue]||conferences[p.venue],...p.topics].join(' '));return (!topic||p.topics.includes(topic)||themeTopics[topic]?.some(t=>p.topics.includes(t)))&&(!y.value||p.year===+y.value)&&(!v.value||p.venue===v.value)&&words.every(w=>field.includes(w))});
+ filtered=publications.filter(p=>{const field=clean([p.title,p.authors,p.year,p.venue,distinction(p),resourceSearchText(p),journals[p.venue]||conferences[p.venue],...p.topics].join(' '));return (!topic||p.topics.includes(topic)||themeTopics[topic]?.some(t=>p.topics.includes(t)))&&(!y.value||p.year===+y.value)&&(!v.value||p.venue===v.value)&&words.every(w=>field.includes(w))});
  if(sort.value==='older')filtered.sort((a,b)=>a.year-b.year);if(sort.value==='alpha')filtered.sort((a,b)=>a.title.localeCompare(b.title));
  for(const a of $('topics').children)a.setAttribute('aria-pressed',a.dataset.topic===topic);
  const n=filtered.length;$('count').textContent='Showing '+Math.min(n,limit)+' of '+n+(n===1?' publication':' publications');$('reset').hidden=!(q.value||topic||y.value||v.value||sort.value!=='recent');$('export').hidden=!n;
@@ -110,12 +110,25 @@ function projects(){const filter=$('grantRole').value;$('projects').innerHTML=gr
 $('grantRole').onchange=projects;projects();locate();
 
 /* Publication records are the single source for both sets of resource links. */
-function resourceLinks(p) {
+function resourceEntries(p) {
   const links = new Map();
   if (p.code) links.set(p.code, p.codeLabel || 'Code');
   if (p.project && !links.has(p.project)) links.set(p.project, p.projectLabel || 'Project page');
   for (const [label,url] of p.resources || []) links.set(url,label);
-  return Array.from(links, ([url,label]) => {
+  for (const [label,url] of p.datasets || []) links.set(url,label);
+  if (p.supplement) links.set(p.supplement, p.supplement.endsWith('.zip') ? 'Supp. (ZIP)' : 'Supp. (PDF)');
+  if (p.appendix) links.set(p.appendix, p.appendixLabel || 'Appendix');
+  return links;
+}
+
+function resourceSearchText(p) {
+  return [p.resourceName, ...resourceEntries(p).values(),
+    p.datasets ? 'dataset' : '', p.supplement || p.appendix ? 'supplementary material' : '',
+    p.datasets?.some(([name])=>name.includes('UWA3DII')) ? 'UWAII3D UWA 3D II' : ''].join(' ');
+}
+
+function resourceLinks(p) {
+  return Array.from(resourceEntries(p), ([url,label]) => {
     if (!/^https?:\/\//i.test(url)) return '';
     const a = document.createElement('a');
     a.href = url;
@@ -141,7 +154,7 @@ function setupResources() {
     const words = search.value.trim().toLowerCase().split(/\s+/);
     const matches = items.filter(p=>{
       const topics = p.resourceThemes || groups.map((g,i)=>g.some(t=>p.topics.includes(t)) ? i : -1);
-      const text = [p.resourceName,p.title,p.authors,p.venue,p.year,distinction(p),p.codeLabel,p.projectLabel,p.code,p.project,
+      const text = [resourceSearchText(p),p.title,p.authors,p.venue,p.year,distinction(p),p.codeLabel,p.projectLabel,p.code,p.project,
         ...p.topics,...(p.resources || []).flat()].join(' ').toLowerCase();
       return (!active || topics.includes(active-1)) && words.every(w=>text.includes(w));
     });
