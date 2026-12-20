@@ -25,7 +25,7 @@ $('menu').onclick=()=>toggleMenu(!$('nav').classList.contains('open'));
 document.addEventListener('click',e=>{if(!e.target.closest('#menu')&&$('nav').classList.contains('open'))toggleMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)});
 const nav=[...document.querySelectorAll('nav a')];
-function locate(){let active=nav.filter(a=>$(a.hash.slice(1)).getBoundingClientRect().top<135).pop()||nav[0];if(innerHeight+scrollY>=document.documentElement.scrollHeight-3)active=nav.at(-1);for(const a of nav)if(a===active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}
+function locate(){const path=location.pathname.replace(/index\.html$/,'');for(const a of nav){const u=new URL(a.href);if(u.pathname===path)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
 window.addEventListener('scroll',locate,{passive:true});
 const news=[
 ['Dec 2026','Our paper on <a href="https://arxiv.org/abs/2609.38114">streaming video diffusion</a> was accepted at <b>ICLR 2027</b>.'],
@@ -90,7 +90,7 @@ $('results').onclick=e=>{if(e.target.dataset.id)cite(publications.find(p=>p.id==
 for(const t of ['',...Object.keys(themeTopics)]){const b=document.createElement('button');b.textContent=t||'All topics';b.dataset.topic=t;b.onclick=()=>{topic=t;render()};$('topics').append(b)}
 for(const el of [q,y,v,sort])el.oninput=()=>render();
 function reset(t='',word=''){topic=t;q.value=word;y.value=v.value='';sort.value='recent';render()}
-function jump(t,word){reset(t,word);location.hash='publications';$('publications').scrollIntoView()}
+function jump(t,word){if(location.pathname!='/publications/'){location.href='/publications/?topic='+encodeURIComponent(t||'')+'&q='+encodeURIComponent(word||'');return}reset(t,word);$('publications').scrollIntoView()}
 $('reset').onclick=()=>reset();$('more').onclick=()=>{const old=limit;limit+=8;render(false);$('results').querySelectorAll('article')[old]?.querySelector('a').focus({preventScroll:true})};
 $('export').onclick=()=>save(filtered.map(bib).join('\n\n'),'rahmani-publications');
 render();
