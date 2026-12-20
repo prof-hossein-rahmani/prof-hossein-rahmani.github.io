@@ -1,6 +1,6 @@
 # Hossein Rahmani · Lancaster University
 
-[Academic website](https://hrahmani6060.github.io/hrahmani.github.io/)
+[Academic website](https://prof-hossein-rahmani.github.io/)
 
 The published files are served directly from the root of main. No build or installation is needed.
 
