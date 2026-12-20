@@ -66,3 +66,6 @@ dialog{background:var(--page);color:var(--ink);width:min(90vw,660px);padding:25p
 @media(max-width:540px){.hero .links{display:grid;grid-template-columns:1fr 1.3fr;max-width:360px;margin:auto}.link{font-size:.875rem}#theme,#menu{padding:6px}.searchbar{grid-template-columns:1fr 1fr}#sort{grid-column:1/-1}.head{gap:10px}.hero .btn{padding:10px 5px}.base{font-size:.875rem}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
 @media(max-width:760px){.portrait{height:clamp(159px,43vw,210px);flex:none}} .portrait{min-height:0}.intro{min-width:0}
+
+/* Keep the About me navigation label on one line. */
+#nav a[href="/#biography"] { white-space: nowrap; flex-shrink: 0; }
