@@ -1,0 +1,37 @@
+name: Refresh Scholar metrics
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/scholar.py'
+      - '.github/workflows/scholar.yml'
+
+permissions:
+  contents: write
+concurrency: scholar-metrics
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v5
+      - name: Read and validate the public profile
+        run: python3 scripts/scholar.py
+      - name: Publish only the verified snapshot to the metrics branch
+        run: |
+          set -eu
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          export GIT_INDEX_FILE="$RUNNER_TEMP/metrics-index"
+          git add -f metrics.json
+          tree=$(git write-tree)
+          parent=""
+          if git ls-remote --exit-code --heads origin scholar-data >/dev/null; then
+            git fetch --depth=1 origin refs/heads/scholar-data
+            parent="-p $(git rev-parse FETCH_HEAD)"
+          fi
+          next=$(git commit-tree "$tree" $parent -m 'Refresh Google Scholar metrics')
+          git push origin "$next:refs/heads/scholar-data"
