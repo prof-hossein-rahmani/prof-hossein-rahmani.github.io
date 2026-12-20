@@ -298,7 +298,7 @@ Object.keys(themeTopics).forEach((label,i)=>{
 (function(){
 const canvases=[...document.querySelectorAll('.theme-motion')],contexts=canvases.map(c=>c.getContext('2d'));if(contexts.length!==3||contexts.some(c=>!c))return;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');let paused=reduced.matches,raf=0,visible=true;
-const control=document.createElement('button');control.type='button';control.className='theme-motion-control';document.getElementById('themeCards').before(control);
+const control=document.createElement('button');control.type='button';control.className='theme-motion-control';control.hidden=true;
 function label(){control.textContent=paused?'Play research animations':'Pause research animations';control.setAttribute('aria-pressed',String(paused))}
 function line(c,a,b,color,w=1){c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()}
 function dot(c,x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
