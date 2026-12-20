@@ -76,7 +76,7 @@ function render(reset=true){
  if(sort.value==='older')filtered.sort((a,b)=>a.year-b.year);if(sort.value==='alpha')filtered.sort((a,b)=>a.title.localeCompare(b.title));
  for(const a of $('topics').children)a.setAttribute('aria-pressed',a.dataset.topic===topic);
  const n=filtered.length;$('count').textContent='Showing '+Math.min(n,limit)+' of '+n+(n===1?' publication':' publications');$('reset').hidden=!(q.value||topic||y.value||v.value||sort.value!=='recent');$('export').hidden=!n;
- $('results').innerHTML=filtered.slice(0,limit).map((p,i)=>(sort.value!=='alpha'&&(i===0||filtered[i-1].year!==p.year)?'<h3 class="pub-year">'+p.year+'</h3>':'')+'<article><div class="venue">'+p.venue+' '+p.year+'<small>'+(journals[p.venue]?'Journal':'Conference')+'</small></div><div><h3><a class="title" href="'+(p.url||p.preprint||p.record)+'">'+p.title+'</a></h3><p>'+p.authors.replace(/\b(?:Hossein|H) Rahmani\b/g,(_,name)=>'<strong>'+_+'</strong>')+'</p><div class="actions">'+(p.url?'<a href="'+p.url+'">PDF</a>':'')+(p.preprint?'<a href="'+p.preprint+'">arXiv</a>':'')+(p.record?'<a href="'+p.record+'">'+(p.record.includes('scholar.google.com')?'Scholar':'DBLP')+'</a>':'')+(p.project?'<a href="'+p.project+'">'+(p.project===p.code?'Project / Code':'Project Page')+'</a>':'')+(p.code&&p.code!==p.project?'<a href="'+p.code+'">Code</a>':'')+'<button data-id="'+p.id+'">BibTeX</button><span>'+p.topics.join(' · ')+'</span></div></div></article>').join('')||'<p>No papers match these filters. Try a different title, year or author.</p>';
+ $('results').innerHTML=filtered.slice(0,limit).map((p,i)=>(sort.value!=='alpha'&&(i===0||filtered[i-1].year!==p.year)?'<h3 class="pub-year">'+p.year+'</h3>':'')+'<article><div class="venue">'+p.venue+' '+p.year+'<small>'+(journals[p.venue]?'Journal':'Conference')+'</small></div><div><h3><a class="title" href="'+(p.url||p.preprint||p.record)+'">'+p.title+'</a></h3><p>'+p.authors.replace(/\b(?:Hossein|H) Rahmani\b/g,(_,name)=>'<strong>'+_+'</strong>')+'</p><div class="actions">'+(p.url?'<a href="'+p.url+'">PDF</a>':'')+(p.preprint?'<a href="'+p.preprint+'">arXiv</a>':'')+(p.record?'<a href="'+p.record+'">'+(p.record.includes('scholar.google.com')?'Scholar':'DBLP')+'</a>':'')+resourceLinks(p)+'<button data-id="'+p.id+'">BibTeX</button><span>'+p.topics.join(' · ')+'</span></div></div></article>').join('')||'<p>No papers match these filters. Try a different title, year or author.</p>';
  $('more').hidden=n<=limit;
 }
 $('results').onclick=e=>{if(e.target.dataset.id)cite(publications.find(p=>p.id===+e.target.dataset.id))};
@@ -101,3 +101,72 @@ const grants=[
 ['2018–2019','Healthcare robotics','3D computer vision for automated healthcare monitoring',co,'With Mohammed Bennamoun, principal investigator']];
 function projects(){const filter=$('grantRole').value;$('projects').innerHTML=grants.filter(g=>!filter||g[3]===filter).map(([d,title,desc,role,info,url])=>'<div class="project"><time>'+d+'</time><div><h3><a href="'+base+(url?'projects/'+url+'/':'persons/hossein-rahmani/')+'">'+title+'</a></h3>'+desc+'</div><div><strong>'+role+'</strong><p>'+info+'</p></div></div>').join('')}
 $('grantRole').onchange=projects;projects();locate();
+
+/* Publication records are the single source for both sets of resource links. */
+function resourceLinks(p) {
+  const links = new Map();
+  if (p.code) links.set(p.code, p.codeLabel || 'Code');
+  if (p.project && !links.has(p.project)) links.set(p.project, p.projectLabel || 'Project page');
+  for (const [label,url] of p.resources || []) links.set(url,label);
+  return Array.from(links, ([url,label]) => {
+    if (!/^https?:\/\//i.test(url)) return '';
+    const a = document.createElement('a');
+    a.href = url;
+    a.textContent = label;
+    a.setAttribute('aria-label', label+' for '+(p.resourceName || p.title));
+    return a.outerHTML;
+  }).join('');
+}
+
+function setupResources() {
+  const list = $('resourceList');
+  if (!list) return;
+  const groups = Object.values(themeTopics);
+  const records = publications.filter(p=>p.code || p.project || p.resources?.length);
+  const pinned = [61,20,24,60,41,7,19,4,15];
+  const rank = p => pinned.includes(p.id) ? pinned.indexOf(p.id) : pinned.length;
+  const items = records.filter(p=>!p.resourceGroup || !records.some(r=>r.id===p.resourceGroup))
+    .sort((a,b)=>rank(a)-rank(b) || b.year-a.year);
+  const buttons = Array.from($('resourceFilters').querySelectorAll('button'));
+  const search = $('resourceSearch'), more = $('resourceMore');
+  let active = 0, expanded = false;
+  function draw() {
+    const words = search.value.trim().toLowerCase().split(/\s+/);
+    const matches = items.filter(p=>{
+      const topics = p.resourceThemes || groups.map((g,i)=>g.some(t=>p.topics.includes(t)) ? i : -1);
+      const text = [p.resourceName,p.title,p.authors,p.venue,p.year,p.codeLabel,p.projectLabel,p.code,p.project,
+        ...p.topics,...(p.resources || []).flat()].join(' ').toLowerCase();
+      return (!active || topics.includes(active-1)) && words.every(w=>text.includes(w));
+    });
+    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
+    list.replaceChildren();
+    const shown = expanded ? matches : matches.slice(0,9);
+    for (const p of shown) {
+      const li = document.createElement('li');
+      const meta = document.createElement('small'), heading = document.createElement('h4');
+      const paper = document.createElement('a'), actions = document.createElement('div');
+      meta.textContent = p.venue+' · '+p.year;
+      paper.href = p.url || p.preprint || p.record || p.project || p.code;
+      paper.textContent = p.resourceName || p.title;
+      paper.title = p.title;
+      heading.append(paper);
+      actions.className = 'actions';
+      actions.innerHTML = resourceLinks(p);
+      li.append(meta,heading,actions);
+      list.append(li);
+    }
+    $('resourceCount').textContent = matches.length ? 'Showing '+shown.length+' of '+matches.length+
+      (matches.length===1?' project':' projects') : 'No matches. Try a different theme or search term.';
+    more.hidden = matches.length<=9;
+    more.textContent = expanded ? 'Show fewer projects' : 'Show all '+matches.length+' projects';
+    more.setAttribute('aria-expanded',String(expanded));
+  }
+  buttons.forEach((b,i)=>b.onclick=()=>{active=i;expanded=false;draw()});
+  search.oninput=()=>{expanded=false;draw()};
+  more.onclick=()=>{
+    expanded=!expanded;draw();
+    if (!expanded) $('resourceFilters').scrollIntoView({block:'start'});
+  };
+  draw();
+}
+setupResources();

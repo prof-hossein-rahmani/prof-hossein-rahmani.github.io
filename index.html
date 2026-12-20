@@ -20,10 +20,22 @@
 .data-links,.team-grid,.past-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0 0;padding:0;list-style:none}
 .data-links a,.team-grid li{background:var(--page);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;align-items:center;gap:15px}
 .data-links a{justify-content:space-between;color:var(--ink);font-weight:600}
-.data-links a:hover,.repo-links a:hover{border-color:var(--accent);color:var(--accent)}
-.data-links span,.team-grid a,.repo-links a{color:var(--accent)}
-.repo-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
-.repo-links a{display:inline-block;background:var(--tint);border:1px solid transparent;padding:7px 14px;border-radius:8px;font-weight:600}
+.data-links a:hover{border-color:var(--accent);color:var(--accent)}
+.data-links span,.team-grid a{color:var(--accent)}
+#resourceFilters{margin:18px 0 14px;scroll-margin-top:16px}
+#resourceFilters button{text-align:left}
+.resource-tools{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;margin-bottom:20px}
+#resourceSearch{width:min(100%,410px);border:1px solid var(--line);border-radius:9px;padding:10px 14px;color:var(--ink);background:var(--page)}
+#resourceSearch::placeholder,#resourceCount{color:var(--dim);font-size:.94rem}
+#resourceList{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:14px}
+#resourceList li{padding:16px 18px;display:flex;flex-direction:column;align-items:start;border-radius:12px;background:var(--wash);border:1px solid var(--line)}
+#resourceList li:hover{border-color:var(--accent)}
+#resourceList small{font-weight:500;color:var(--dim)}
+#resourceList h4{font-size:1.1rem;line-height:1.35;margin:5px 0 12px;color:var(--ink);overflow-wrap:anywhere}
+#resourceList .actions{margin-top:auto;gap:6px 16px}
+#resourceList .actions a:after{content:' ↗';font-size:.8em}
+#resourceMore{margin:22px auto 0;color:var(--accent)}
+#resourceMore[hidden]{display:none}
 #people{margin:0}
 .team-grid strong,.past-grid strong{display:block;color:var(--ink);font-size:1.06rem}
 .team-grid a:hover{text-decoration:underline}
@@ -38,7 +50,7 @@
 </head><body>
 <a class="skip" href="#about">Skip to content</a>
 <header><div class="wrap bar"><div class="brand" style="display:flex;align-items:center;gap:12px;flex-shrink:0"><a href="https://www.lancaster.ac.uk/" aria-label="Lancaster University"><img src="https://www.lancaster.ac.uk/media/lancaster-university/content-assets/images/marketing/SimpleImage-LancasterUniversitylogo.png" alt="Lancaster University" style="width:132px;height:auto;max-height:48px;object-fit:contain;background:white;padding:0;border-radius:4px"></a><a href="https://mpil-lab.github.io/lab-webpage/index.html" aria-label="MPIL Lab"><img src="https://mpil-lab.github.io/lab-webpage/assets/mpil-lab-logo.svg" alt="MPIL Lab" style="width:100px;height:auto;max-height:48px;object-fit:contain;background:white;padding:4px;border-radius:4px"></a></div>
-<nav id="nav" aria-label="Main navigation"><a href="#biography" aria-current="location">About me</a><a href="#publications">Publications</a><a href="#datasets">Datasets</a><a href="#grants">Grants</a><a href="#people">People</a><a href="#roles">Roles</a><a href="#teaching">Teaching</a><a href="#contact" class="contact"><i data-i="mail"></i>Contact</a></nav>
+<nav id="nav" aria-label="Main navigation"><a href="#biography" aria-current="location">About me</a><a href="#publications">Publications</a><a href="#datasets">Resources</a><a href="#grants">Grants</a><a href="#people">People</a><a href="#roles">Roles</a><a href="#teaching">Teaching</a><a href="#contact" class="contact"><i data-i="mail"></i>Contact</a></nav>
 <button id="theme" aria-label="Switch to dark mode"></button>
 <button id="menu" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false"><i data-i="menu"></i></button></div></header>
 <main>
@@ -189,21 +201,25 @@
 <noscript>Browse my <a href="https://dblp.org/pid/40/7475.html">publication record on DBLP</a>. Enable JavaScript for filters and citations.</noscript>
 </div></section>
 <section id="datasets" class="block"><div class="wrap">
-<h2>Datasets and open-source research</h2>
+<h2>Datasets, Code &amp; Research Projects</h2>
 <p>I helped create UWA3DII to study how computer vision systems recognise human actions from different viewpoints. Lancaster University hosts two resources from this work.</p>
 <div class="data-links">
 <a href="https://research.lancaster-university.uk/en/datasets/uwa3dii-dataset-skeleton/">UWA3DII Dataset – Skeleton <span aria-hidden="true">↗</span></a>
 <a href="https://research.lancaster-university.uk/en/datasets/uwa3dii-dataset-depth-roi/">UWA3DII Dataset – Depth ROI <span aria-hidden="true">↗</span></a>
 </div>
-<h3>Selected code on GitHub</h3>
-<div class="repo-links">
-<a href="https://github.com/zhuolingli/DiffIP">DiffIP ↗</a>
-<a href="https://github.com/zylwithxy/HRDiT">HRDiT ↗</a>
-<a href="https://github.com/lya19971103/SkelHCC">SkelHCC ↗</a>
-<a href="https://github.com/Alchemist0754/DynaPURLS">DynaPURLS ↗</a>
-<a href="https://github.com/HopLee6/Sports-QA">Sports-QA ↗</a>
-<a href="https://github.com/CNJianLiu/Diff9D">Diff9D ↗</a>
-</div></div></section>
+<h3>Explore research projects</h3>
+<p>Choose a theme or search by title, author, venue or year. Select a project title to read the paper.</p>
+<div class="filters" id="resourceFilters" role="group" aria-label="Filter projects by research theme">
+<button aria-pressed="true">All themes</button>
+<button aria-pressed="false">Trustworthy &amp; secure AI</button>
+<button aria-pressed="false">Generative &amp; multimodal AI</button>
+<button aria-pressed="false">Human-centred vision, 3D &amp; embodied AI</button>
+</div>
+<div class="resource-tools"><input type="search" id="resourceSearch" aria-label="Search research projects" placeholder="Search projects, e.g. HOPC or MATLAB"><span id="resourceCount" role="status"></span></div>
+<ul id="resourceList"></ul>
+<button id="resourceMore" class="btn" aria-controls="resourceList" aria-expanded="false" hidden>Show all projects</button>
+<noscript>Enable JavaScript to browse the full catalogue. <a href="https://drive.google.com/file/d/1La-9AFKWbJ4MfjnVB0FxBlmWFBlNhXx5/view?usp=sharing">HOPC MATLAB archive</a></noscript>
+</div></section>
 <section id="grants" class="block"><div class="wrap"><div class="head"><h2>Grants &amp; projects</h2><select aria-label="Filter projects by role" id="grantRole"><option value="">All roles</option><option>Principal investigator</option><option>Co-investigator</option></select></div><div id="projects"></div></div></section>
 
 <section id="people" class="block shade"><div class="wrap">
@@ -261,5 +277,5 @@
 <div class="foot base"><span>© Hossein Rahmani</span><a href="https://www.lancaster.ac.uk/scc/about-us/people/hossein-rahmani">University profile</a><a href="https://research.lancaster-university.uk/en/persons/hossein-rahmani/">Research directory</a><a href="#about">Back to top</a></div></div></footer>
 <dialog id="cite" aria-labelledby="citeTitle"><div class="head"><h3 id="citeTitle">BibTeX citation</h3><button id="close" aria-label="Close"><i data-i="close"></i></button></div><textarea readonly aria-label="Citation text" rows="11"></textarea><div class="links"><button class="btn primary" id="copy"><i data-i="copy"></i>Copy citation</button><button class="btn" id="save">Download .bib</button></div></dialog>
 <div id="toast" role="status"></div>
-<script src="publications.js?v=20261220-6"></script><script src="site.js?v=20261220-11"></script><script src="wave.js"></script>
+<script src="publications.js?v=20261220-7"></script><script src="site.js?v=20261220-12"></script><script src="wave.js"></script>
 </body></html>
