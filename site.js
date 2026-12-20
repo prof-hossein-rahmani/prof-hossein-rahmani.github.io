@@ -65,43 +65,36 @@ $('close').onclick=()=>$('cite').close();
 function cite(p){const s=bib(p);$('cite').querySelector('textarea').value=s;$('save').onclick=()=>save(s,'rahmani-'+p.year+'-'+p.id);$('copy').onclick=()=>copy(s,$('copy'));$('cite').showModal()}
 const q=$('query'),y=$('year'),v=$('venue'),sort=$('sort');
 for(const k of ['year','venue'])for(const a of [...new Set(publications.map(p=>p[k]))].sort(k==='year'?(a,b)=>b-a:undefined))$(k).add(new Option(a,a));
+const themeTopics={'Trustworthy, Privacy-Preserving and Secure AI':['Trustworthy AI'],'Generative AI and Multimodal Foundation Models':['Generative AI','Multimodal Learning'],'Human Action Understanding and 3D Perception':['Human Motion','3D Vision & Robotics','Visual Recognition']};
+const coreRanks={CVPR:'A*',ICCV:'A*',ECCV:'A*',NeurIPS:'A*',ICML:'A*',ICLR:'A*','ACM MM':'A*',AAAI:'A*',ICRA:'A*',ICPR:'B'};
 let topic='',limit=6,filtered=[];
 const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
 function render(reset=true){
  if(reset)limit=6;
  const words=q.value.toLowerCase().trim().split(/\s+/).map(clean);
- filtered=publications.filter(p=>{const field=clean([p.title,p.authors,p.year,p.venue,journals[p.venue]||conferences[p.venue],...p.topics].join(' '));return (!topic||p.topics.includes(topic))&&(!y.value||p.year===+y.value)&&(!v.value||p.venue===v.value)&&words.every(w=>field.includes(w))});
+ filtered=publications.filter(p=>{const field=clean([p.title,p.authors,p.year,p.venue,journals[p.venue]||conferences[p.venue],...p.topics].join(' '));return (!topic||p.topics.includes(topic)||themeTopics[topic]?.some(t=>p.topics.includes(t)))&&(!y.value||p.year===+y.value)&&(!v.value||p.venue===v.value)&&words.every(w=>field.includes(w))});
  if(sort.value==='older')filtered.sort((a,b)=>a.year-b.year);if(sort.value==='alpha')filtered.sort((a,b)=>a.title.localeCompare(b.title));
  for(const a of $('topics').children)a.setAttribute('aria-pressed',a.dataset.topic===topic);
- const n=filtered.length;$('count').textContent='Showing '+Math.min(n,limit)+' of '+n+(n===1?' selected paper':' selected papers');$('reset').hidden=!(q.value||topic||y.value||v.value||sort.value!=='recent');$('export').hidden=!n;
- $('results').innerHTML=filtered.slice(0,limit).map(p=>'<article><div class="venue">'+p.venue+' '+p.year+'<small>'+(p.note|| (journals[p.venue]?'Journal':'Conference'))+'</small></div><div><h3><a class="title" href="'+(p.url||p.preprint||p.record)+'">'+p.title+'</a></h3><p>'+p.authors.replace('Hossein Rahmani','<strong>Hossein Rahmani</strong>')+'</p><div class="actions">'+(p.url?'<a href="'+p.url+'">PDF</a>':'')+(p.preprint?'<a href="'+p.preprint+'">arXiv</a>':'')+(p.record?'<a href="'+p.record+'">DBLP</a>':'')+'<button data-id="'+p.id+'">BibTeX</button><span>'+p.topics.join(' · ')+'</span></div></div></article>').join('')||'<p>No papers match these filters. Try a different title, year or author.</p>';
+ const n=filtered.length;$('count').textContent='Showing '+Math.min(n,limit)+' of '+n+(n===1?' publication':' publications');$('reset').hidden=!(q.value||topic||y.value||v.value||sort.value!=='recent');$('export').hidden=!n;
+ $('results').innerHTML=filtered.slice(0,limit).map(p=>'<article><div class="venue">'+p.venue+' '+p.year+'<small>'+([p.note|| (journals[p.venue]?'Journal':'Conference'),coreRanks[p.venue]?'CORE '+coreRanks[p.venue]:''].filter(Boolean).join(' · '))+'</small></div><div><h3><a class="title" href="'+(p.url||p.preprint||p.record)+'">'+p.title+'</a></h3><p>'+p.authors.replace(/\b(?:Hossein|H) Rahmani\b/g,(_,name)=>'<strong>'+_+'</strong>')+'</p><div class="actions">'+(p.url?'<a href="'+p.url+'">PDF</a>':'')+(p.preprint?'<a href="'+p.preprint+'">arXiv</a>':'')+(p.record?'<a href="'+p.record+'">'+(p.record.includes('scholar.google.com')?'Scholar':'DBLP')+'</a>':'')+(p.project?'<a href="'+p.project+'">'+(p.project===p.code?'Project / Code':'Project Page')+'</a>':'')+(p.code&&p.code!==p.project?'<a href="'+p.code+'">Code</a>':'')+'<button data-id="'+p.id+'">BibTeX</button><span>'+p.topics.join(' · ')+'</span></div></div></article>').join('')||'<p>No papers match these filters. Try a different title, year or author.</p>';
  $('more').hidden=n<=limit;
 }
 $('results').onclick=e=>{if(e.target.dataset.id)cite(publications.find(p=>p.id===+e.target.dataset.id))};
-for(const t of ['',...topics]){const b=document.createElement('button');b.textContent=t||'All topics';b.dataset.topic=t;b.onclick=()=>{topic=t;render()};$('topics').append(b)}
+for(const t of ['',...Object.keys(themeTopics)]){const b=document.createElement('button');b.textContent=t||'All topics';b.dataset.topic=t;b.onclick=()=>{topic=t;render()};$('topics').append(b)}
 for(const el of [q,y,v,sort])el.oninput=()=>render();
 function reset(t='',word=''){topic=t;q.value=word;y.value=v.value='';sort.value='recent';render()}
 function jump(t,word){reset(t,word);location.hash='publications';$('publications').scrollIntoView()}
 $('reset').onclick=()=>reset();$('more').onclick=()=>{const old=limit;limit+=8;render(false);$('results').children[old]?.querySelector('a').focus({preventScroll:true})};
 $('export').onclick=()=>save(filtered.map(bib).join('\n\n'),'rahmani-publications');
 render();
-for(const [ix,i,label] of [[3,'shield','Trustworthy AI & Privacy'],[0,'stars','Generative AI'],[1,'cube','3D Vision & Robotics'],[2,'run','Human Motion Analysis']]){
- const b=document.createElement('button');b.innerHTML='<span>'+icon(i)+'</span>'+label;b.title='Show related papers';b.onclick=()=>jump(topics[ix]);$('areas').append(b)
-}
-const students=['Xiaofei Hui','Zhuoling Li','Haoxuan Qu','Bernard Tomczyk','Qiuchi Xiang'];
-for(const name of students){
- const n=publications.filter(p=>p.authors.split(', ').includes(name)).length;
- const row=document.createElement('div');row.className='person';
- const url='https://www.lancaster.ac.uk/scc/about-us/people/'+name.toLowerCase().replace(' ','-');
- row.innerHTML='<span class="initials">'+name.split(' ').map(w=>w[0]).join('')+'</span><h3><a href="'+url+'">'+name+'</a></h3>'+(n?'<button class="link">'+n+' joint '+(n===1?'paper':'papers')+'</button>':'<a class="link" href="'+url+'">University profile</a>');
- if(n)row.querySelector('button').onclick=()=>jump('',name);
- $('people').append(row)
+for(const [i,label] of [['shield','Trustworthy, Privacy-Preserving and Secure AI'],['stars','Generative AI and Multimodal Foundation Models'],['cube','Human Action Understanding and 3D Perception']]){
+ const b=document.createElement('button');b.innerHTML='<span>'+icon(i)+'</span>'+label;b.title='Show related papers';b.onclick=()=>jump(label);$('areas').append(b)
 }
 const pi='Principal investigator',co='Co-investigator',base='https://research.lancaster-university.uk/en/';
 const grants=[
-['2025–2026','SPRITE+','Accessibility of AI face anti-spoofing for marginalised Australian communities',pi,'EPSRC · £5,000 at Lancaster','sprite-assessing-the-accessibility-of-ai-based-face-anti-spoofing'],
-['2020–2024','TAILOR','Foundations of trustworthy AI through reasoning, learning and optimisation',pi,'European Commission · Horizon 2020 · £107,297 at Lancaster','h2020-foundations-of-trustworthy-ai-integrating-reasoning-learnin'],
-['2019–2024','H-Unique','Using anatomical variation to distinguish individual hands in images',co,'European Research Council · €2.5 million programme','h-unique-in-search-of-uniqueness-harnessing-anatomical-hand-varia'],
+['2025–2026','SPRITE+','Accessibility of AI face anti-spoofing for marginalised Australian communities',pi,'EPSRC','sprite-assessing-the-accessibility-of-ai-based-face-anti-spoofing'],
+['2020–2024','TAILOR','Foundations of trustworthy AI through reasoning, learning and optimisation',pi,'European Commission · Horizon 2020','h2020-foundations-of-trustworthy-ai-integrating-reasoning-learnin'],
+['2019–2024','H-Unique','Using anatomical variation to distinguish individual hands in images',co,'European Research Council','h-unique-in-search-of-uniqueness-harnessing-anatomical-hand-varia'],
 ['2022–2023','Station 10','Accelerated Knowledge Transfer Project with Station 10 Ltd',pi,'Innovate UK and Station10 Limited'],
 ['2021–2022','Biometric AI','Identifying suspects of serious crime in large datasets using biometrics',co,'Lancaster University','biometric-based-artificial-intelligence-to-identify-suspects-of-s'],
 ['2019–2020','FAST','Fast autonomous screening on trains',pi,'In partnership with Digital Rail Limited','fast-autonomous-screening-on-trains'],
