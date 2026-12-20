@@ -69,14 +69,17 @@ const themeTopics={'Trustworthy, Privacy-Preserving and Secure AI':['Trustworthy
 const coreRanks={CVPR:'A*',ICCV:'A*',ECCV:'A*',NeurIPS:'A*',ICML:'A*',ICLR:'A*','ACM MM':'A*',AAAI:'A*',ICRA:'A*',ICPR:'B'};
 let topic='',limit=6,filtered=[];
 const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+function distinction(p) {
+  return ['Oral','Spotlight','Best Scientific Paper Award'].includes(p.note) ? p.note : '';
+}
 function render(reset=true){
  if(reset)limit=6;
  const words=q.value.toLowerCase().trim().split(/\s+/).map(clean);
- filtered=publications.filter(p=>{const field=clean([p.title,p.authors,p.year,p.venue,journals[p.venue]||conferences[p.venue],...p.topics].join(' '));return (!topic||p.topics.includes(topic)||themeTopics[topic]?.some(t=>p.topics.includes(t)))&&(!y.value||p.year===+y.value)&&(!v.value||p.venue===v.value)&&words.every(w=>field.includes(w))});
+ filtered=publications.filter(p=>{const field=clean([p.title,p.authors,p.year,p.venue,distinction(p),journals[p.venue]||conferences[p.venue],...p.topics].join(' '));return (!topic||p.topics.includes(topic)||themeTopics[topic]?.some(t=>p.topics.includes(t)))&&(!y.value||p.year===+y.value)&&(!v.value||p.venue===v.value)&&words.every(w=>field.includes(w))});
  if(sort.value==='older')filtered.sort((a,b)=>a.year-b.year);if(sort.value==='alpha')filtered.sort((a,b)=>a.title.localeCompare(b.title));
  for(const a of $('topics').children)a.setAttribute('aria-pressed',a.dataset.topic===topic);
  const n=filtered.length;$('count').textContent='Showing '+Math.min(n,limit)+' of '+n+(n===1?' publication':' publications');$('reset').hidden=!(q.value||topic||y.value||v.value||sort.value!=='recent');$('export').hidden=!n;
- $('results').innerHTML=filtered.slice(0,limit).map((p,i)=>(sort.value!=='alpha'&&(i===0||filtered[i-1].year!==p.year)?'<h3 class="pub-year">'+p.year+'</h3>':'')+'<article><div class="venue">'+p.venue+' '+p.year+'<small>'+(journals[p.venue]?'Journal':'Conference')+'</small></div><div><h3><a class="title" href="'+(p.url||p.preprint||p.record)+'">'+p.title+'</a></h3><p>'+p.authors.replace(/\b(?:Hossein|H) Rahmani\b/g,(_,name)=>'<strong>'+_+'</strong>')+'</p><div class="actions">'+(p.url?'<a href="'+p.url+'">PDF</a>':'')+(p.preprint?'<a href="'+p.preprint+'">arXiv</a>':'')+(p.record?'<a href="'+p.record+'">'+(p.record.includes('scholar.google.com')?'Scholar':'DBLP')+'</a>':'')+resourceLinks(p)+'<button data-id="'+p.id+'">BibTeX</button><span>'+p.topics.join(' · ')+'</span></div></div></article>').join('')||'<p>No papers match these filters. Try a different title, year or author.</p>';
+ $('results').innerHTML=filtered.slice(0,limit).map((p,i)=>(sort.value!=='alpha'&&(i===0||filtered[i-1].year!==p.year)?'<h3 class="pub-year">'+p.year+'</h3>':'')+'<article><div class="venue">'+p.venue+' '+p.year+(distinction(p)?'<span class="distinction">'+distinction(p)+'</span>':'<small>'+(journals[p.venue]?'Journal':'Conference')+'</small>')+'</div><div><h3><a class="title" href="'+(p.url||p.preprint||p.record)+'">'+p.title+'</a></h3><p>'+p.authors.replace(/\b(?:Hossein|H) Rahmani\b/g,(_,name)=>'<strong>'+_+'</strong>')+'</p><div class="actions">'+(p.url?'<a href="'+p.url+'">PDF</a>':'')+(p.preprint?'<a href="'+p.preprint+'">arXiv</a>':'')+(p.record?'<a href="'+p.record+'">'+(p.record.includes('scholar.google.com')?'Scholar':'DBLP')+'</a>':'')+resourceLinks(p)+'<button data-id="'+p.id+'">BibTeX</button><span>'+p.topics.join(' · ')+'</span></div></div></article>').join('')||'<p>No papers match these filters. Try a different title, year or author.</p>';
  $('more').hidden=n<=limit;
 }
 $('results').onclick=e=>{if(e.target.dataset.id)cite(publications.find(p=>p.id===+e.target.dataset.id))};
@@ -134,7 +137,7 @@ function setupResources() {
     const words = search.value.trim().toLowerCase().split(/\s+/);
     const matches = items.filter(p=>{
       const topics = p.resourceThemes || groups.map((g,i)=>g.some(t=>p.topics.includes(t)) ? i : -1);
-      const text = [p.resourceName,p.title,p.authors,p.venue,p.year,p.codeLabel,p.projectLabel,p.code,p.project,
+      const text = [p.resourceName,p.title,p.authors,p.venue,p.year,distinction(p),p.codeLabel,p.projectLabel,p.code,p.project,
         ...p.topics,...(p.resources || []).flat()].join(' ').toLowerCase();
       return (!active || topics.includes(active-1)) && words.every(w=>text.includes(w));
     });
@@ -145,7 +148,7 @@ function setupResources() {
       const li = document.createElement('li');
       const meta = document.createElement('small'), heading = document.createElement('h4');
       const paper = document.createElement('a'), actions = document.createElement('div');
-      meta.textContent = p.venue+' · '+p.year;
+      meta.textContent = [p.venue,p.year,distinction(p)].filter(Boolean).join(' · ');
       paper.href = p.url || p.preprint || p.record || p.project || p.code;
       paper.textContent = p.resourceName || p.title;
       paper.title = p.title;
