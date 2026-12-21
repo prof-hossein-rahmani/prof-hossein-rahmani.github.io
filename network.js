@@ -145,8 +145,11 @@ const teams={
  'Healthcare robotics':'Mohammed Bennamoun,Kamal Youcef-Toumi,Uzair Nadeem,Asim Jalwana'
 };
 const projectLinks={'Healthcare robotics':'https://research-repository.uwa.edu.au/en/projects/advanced-robotics-with-3d-computer-vision-for-automatic-healthca/','SPRITE+':'https://www.spritehub.org/ifcyber-projects/ai-based-face-anti-spoofing-technology'};
+const projectKey = title => title.trim().toLowerCase();
+const teamByTitle = new Map(Object.entries(teams).map(([title,names])=>[projectKey(title),names]));
+const linkByTitle = new Map(Object.entries(projectLinks).map(([title,url])=>[projectKey(title),url]));
 const projectRecords=grants.map(([,title,description,,,slug])=>({
- title,description,url:projectLinks[title]||(slug?'https://research.lancaster-university.uk/en/projects/'+slug+'/':'/grants/')
+ title,description,url:linkByTitle.get(projectKey(title))||(slug?'https://research.lancaster-university.uk/en/projects/'+slug+'/':'/grants/')
 }));
 const people=new Map();
 function person(name){
@@ -160,13 +163,15 @@ for(const paper of publications){
  }
 }
 for(const project of projectRecords){
- for(const name of (teams[project.title]||'').split(',').filter(Boolean))person(name).projects.push(project);
+ for(const name of (teamByTitle.get(projectKey(project.title))||'').split(',').filter(Boolean))person(name).projects.push(project);
 }
+// Keep outdated affiliation entries from interrupting globe setup.
+for (const place of places) place[4] = place[4].filter(name => people.has(name));
 const directory=[...people.values()];
 const byName=(a,b)=>a.name.localeCompare(b.name,'en');
 const orgs=places.map(([name,country,,,names,kind],i)=>{
  names.forEach(n=>people.get(n).sites.push(i));
- return {name,country,kind,sites:[i],org:true,projects:projectRecords.filter(g=>g.title===kind),papers:[]};
+ return {name,country,kind,sites:[i],org:true,projects:projectRecords.filter(g=>projectKey(g.title)===projectKey(kind||"")),papers:[]};
 }).sort(byName);
 for(const item of orgs)select.add(new Option(item.name,item.sites[0]));
 const el=id=>document.getElementById(id),list=el('netList'),search=el('peopleSearch'),filter=el('netFilter'),info=el('netDetails');
@@ -264,7 +269,7 @@ function choose(i,center,showInstitution=true,expand=true){
  mark(name);
  detail.textContent=[name,country,i===0?'Research hub':kind].filter(Boolean).join(' · ');
  info.replaceChildren();info.scrollTop=0;
- projectsFor(projectRecords.filter(g=>g.title===kind));
+ projectsFor(projectRecords.filter(g=>projectKey(g.title)===projectKey(kind||"")));
  if(names.length){
   add(info,'strong','Collaborators ('+names.length+')');
   const group=add(info,'div','');
