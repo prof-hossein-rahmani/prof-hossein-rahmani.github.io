@@ -306,7 +306,36 @@ cv.onkeydown=e=>{
  e.preventDefault();paused=true;sync();
  lon+=step[0];tilt=Math.max(-89.9,Math.min(89.9,tilt+step[1]));draw(0);
 };
-cv.onpointerdown=e=>{drag=true;last=e.clientX;lastY=e.clientY;moved=0;paused=true;sync();cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(drag){let dx=e.clientX-last,dy=e.clientY-lastY;moved+=Math.hypot(dx,dy);lon-=dx*.5;tilt=Math.max(-89.9,Math.min(89.9,tilt+dy*.5));last=e.clientX;lastY=e.clientY;draw(0)}};cv.onpointerup=e=>{drag=false;if(moved<5){let b=cv.getBoundingClientRect(),scale=Math.max(b.width/900,b.height/470),x=450+(e.clientX-b.left-b.width/2)/scale,y=235+(e.clientY-b.top-b.height/2)/scale,p=pins.map(([a,b,i])=>[i,Math.hypot(x-a,y-b)]).filter(q=>q[1]<14).sort((a,b)=>a[1]-b[1]);if(p.length){const k=p.findIndex(q=>q[0]===selected);choose(p[(k+1)%p.length][0],false)}}};cv.onpointercancel=()=>drag=false;
+function resumeRotation(){
+ if(paused){paused=false;sync()}
+}
+cv.parentElement.addEventListener('click',e=>{
+ if(e.target===cv.parentElement)resumeRotation();
+});
+cv.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ drag=true;last=e.clientX;lastY=e.clientY;moved=0;
+ paused=true;sync();cv.setPointerCapture(e.pointerId);
+};
+cv.onpointermove=e=>{
+ if(!drag||!e.isPrimary)return;
+ const dx=e.clientX-last,dy=e.clientY-lastY;
+ moved+=Math.hypot(dx,dy);
+ lon-=dx*.5;tilt=Math.max(-89.9,Math.min(89.9,tilt+dy*.5));
+ last=e.clientX;lastY=e.clientY;draw(0);
+};
+cv.onpointerup=e=>{
+ if(!drag||!e.isPrimary)return;
+ drag=false;
+ if(moved>=5)return;
+ const b=cv.getBoundingClientRect(),scale=Math.max(b.width/900,b.height/470);
+ const x=450+(e.clientX-b.left-b.width/2)/scale,y=235+(e.clientY-b.top-b.height/2)/scale;
+ const nearby=pins.map(([a,b,i])=>[i,Math.hypot(x-a,y-b)]).filter(q=>q[1]<14).sort((a,b)=>a[1]-b[1]);
+ if(!nearby.length){resumeRotation();return}
+ const k=nearby.findIndex(q=>q[0]===selected);
+ choose(nearby[(k+1)%nearby.length][0],false);
+};
+cv.onpointercancel=e=>{if(e.isPrimary)drag=false};
 document.addEventListener('visibilitychange',sync);if('IntersectionObserver'in window)new IntersectionObserver(es=>{visible=es[0].isIntersecting;sync()}).observe(cv);
 fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(t=>{land=t.arcs.map(a=>{let x=0,y=0;return a.map(p=>{x+=p[0];y+=p[1];return vector(y*t.transform.scale[1]+t.transform.translate[1],x*t.transform.scale[0]+t.transform.translate[0])})});draw(0)}).catch(()=>{});
 choose(0,false,true,false);sync();
