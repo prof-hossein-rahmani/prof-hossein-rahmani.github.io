@@ -38,3 +38,15 @@ dialog#network{width:min(1140px,96vw);background:var(--page)}
 #network #globeSelect{text-overflow:ellipsis}
 @media(max-width:740px){#network #globeToggle{flex-basis:auto}}
 @media(min-width:741px){#network #researchGlobe{aspect-ratio:1.5;max-height:min(44vh,400px);min-height:230px}}
+
+/* The People page embeds the network in the normal page flow. */
+main section#network{width:min(86%,1160px);max-height:none;overflow:visible;border:0;background:var(--page);padding:clamp(36px,5vw,67px) 0;scroll-margin-top:8px}
+main section#network .network-inner{padding:0}
+main section#network .network-heading{position:static;padding:0 0 12px}
+main section#network .network-heading h2{font-size:clamp(1.9rem,3.6vw,2.6rem)}
+main section#network #networkSummary{margin-bottom:24px}
+main section#network #netDetails{max-height:none;overflow:visible}
+main section#network #netList{max-height:clamp(280px,54vh,510px)}
+main section#network .netMap{scroll-margin-top:12px}
+@media(max-width:960px){main section#network{width:92%}}
+@media(max-width:740px){main section#network #netList{max-height:150px}}

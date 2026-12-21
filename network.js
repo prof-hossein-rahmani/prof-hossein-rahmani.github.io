@@ -197,7 +197,12 @@ function mark(name){
  for(const b of list.children)b.setAttribute('aria-pressed',String(b.dataset.name===name));
 }
 function focusMap(){
- if(matchMedia('(max-width:740px)').matches)el('network').scrollTop+=document.querySelector('.netMap').getBoundingClientRect().top-el('network').getBoundingClientRect().top-64;
+ if(!matchMedia('(max-width:740px)').matches)return;
+ if(el('network').matches('section')){
+  document.querySelector('.netMap').scrollIntoView({block:'start'});
+  return;
+ }
+ el('network').scrollTop+=document.querySelector('.netMap').getBoundingClientRect().top-el('network').getBoundingClientRect().top-64;
 }
 function showPerson(a,i=a.sites[0]){
  if(i!==undefined)choose(i,true);

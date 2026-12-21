@@ -96,7 +96,7 @@ $('reset').onclick=()=>reset();$('more').onclick=()=>{const old=limit;limit+=8;r
 $('export').onclick=()=>save(filtered.map(bib).join('\n\n'),'rahmani-publications');
 render();
 for(const [i,label] of [['shield','Trustworthy, Privacy-Preserving and Secure AI'],['stars','Generative AI and Multimodal Foundation Models'],['cube','Human Action Understanding and 3D Perception']]){
- const b=document.createElement('button');b.innerHTML='<span>'+icon(i)+'</span>'+label;b.title='Show related papers';b.onclick=()=>jump(label);$('areas').append(b)
+ const b=document.createElement('button');b.innerHTML='<span>'+icon(i)+'</span>'+label;b.title='Show related papers';b.onclick=()=>jump(label);$('areas')?.append(b)
 }
 const pi='Principal investigator',co='Co-investigator',base='https://research.lancaster-university.uk/en/';
 const grants=[
