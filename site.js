@@ -32,7 +32,7 @@ const news=[
 ['Dec 2026','Our paper on <a href="https://arxiv.org/abs/2609.38114">streaming video diffusion</a> was accepted at <b>ICLR 2027</b>.'],
 ['Dec 2026','I gave an invited talk on <em><a href="https://www.integreat.no/events/public/tuesday-seminars/2026/1201.html">Towards Trustworthy AI Systems</a></em> at the University of Oslo’s Integreat seminar.'],
 ['Nov 2026','Lancaster hosted <a href="https://bmvc2026.bmva.org/">BMVC 2026</a>, where I served as Programme Chair.'],
-['Oct 2026','I received the <b>Outstanding Associate Editor Award</b> from ACM Computing Surveys.'],
+['Sep 2026','I received the <b><a href="/ACM_CSUR_Associate_Editor_Hossein%20Rahmani.pdf" target="_blank" rel="noopener noreferrer">Outstanding Associate Editor Award</a></b> from ACM Computing Surveys.'],
 ['Oct 2026','I gave a keynote on privacy, copyright and security in AI systems at IWOP 2026.'],
 ['Sep 2026','Our work on <a href="https://arxiv.org/abs/2606.02432">dexterous grasp generation</a> was accepted at NeurIPS 2026.'],
 ['Jun 2026','Five papers were accepted at ECCV 2026, including a spotlight on controllable human motion generation.'],
