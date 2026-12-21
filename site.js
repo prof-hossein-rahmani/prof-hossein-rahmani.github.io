@@ -30,7 +30,7 @@ function locate(){const path=location.pathname.replace(/index\.html$/,'');for(co
 window.addEventListener('scroll',locate,{passive:true});
 const news=[
 ['Dec 2026','Our paper on <a href="https://arxiv.org/abs/2609.38114">streaming video diffusion</a> was accepted at <b>ICLR 2027</b>.'],
-['Dec 2026','I gave an invited talk on <em>Towards Trustworthy AI Systems</em> at the University of Oslo’s Integreat seminar.'],
+['Dec 2026','I gave an invited talk on <em><a href="https://www.integreat.no/events/public/tuesday-seminars/2026/1201.html">Towards Trustworthy AI Systems</a></em> at the University of Oslo’s Integreat seminar.'],
 ['Nov 2026','Lancaster hosted <a href="https://bmvc2026.bmva.org/">BMVC 2026</a>, where I served as Programme Chair.'],
 ['Oct 2026','I received the <b>Outstanding Associate Editor Award</b> from ACM Computing Surveys.'],
 ['Oct 2026','I gave a keynote on privacy, copyright and security in AI systems at IWOP 2026.'],
