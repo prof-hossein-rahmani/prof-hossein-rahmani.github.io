@@ -40,7 +40,7 @@ const news=[
 ['Apr 2026','IEEE Transactions on Robotics accepted our paper on object pose estimation.'],
 ['Mar 2026','Our work on zero-shot action recognition was accepted at IEEE TPAMI.'],
 ['Feb 2026','CVPR 2026 accepted DiffGraph and our study of activity recognition from muscle signals.'],
-['Feb 2026','I represented Lancaster University at the AI Impact Summit in India.'],
+['Feb 2026','I represented Lancaster University at the India AI Impact Summit as part of the UK delegation. <a href="https://www.lancaster.ac.uk/scc/about-us/news/lancasters-ai-research-expertise-showcased-at-major-international-summit">Lancaster University news coverage</a> (March 2026).'],
 ['Jan 2026','Two papers were accepted by the International Journal of Computer Vision.'],
 ['Oct 2025','IJCV accepted our survey of deep learning for object pose estimation.'],
 ['Sep 2025','NeurIPS accepted our work on zero-shot action recognition.'],
@@ -48,7 +48,10 @@ const news=[
 ['Apr 2025','ACM Computing Surveys accepted our survey of AI-generated content across data modalities.'],
 ['Mar 2025','IEEE TPAMI accepted our study of 9-DoF object pose estimation.'],
 ['Feb 2025','Two papers were accepted at CVPR 2025.'],
-['Jan 2025','Our group had papers accepted at ICLR and ICRA.']];
+['Jan 2025','Our group had papers accepted at ICLR and ICRA.'],
+['Apr 2024','Our research on using large language models for sign language translation was featured by Lancaster University. <a href="https://research.lancaster-university.uk/en/clippings/can-large-language-models-llms-translate-sign-language/">Can Large Language Models translate Sign Language?</a>'],
+['Oct 2019','Our collaborative forensic hand identification research was featured by BBC Radio 4 and the Daily Mail. <a href="https://research.lancaster-university.uk/en/persons/hossein-rahmani/">University media records</a>.'],
+['Dec 2016','Our Australian research applying computer vision to gravel soil assessment was featured in World Soil Day coverage. <a href="https://soilswest.org.au/project/new-approaches-to-assessing-gravel-and-sampling-inverted-soils/">SoilsWest research project</a>.']];
 function showNews(all=false){$('news').innerHTML=news.slice(0,all?news.length:4).map(([d,t])=>'<li><time>'+d+'</time><div>'+t+'</div></li>').join('');$('moreNews').innerHTML=(all?'Show less':'View all news')+icon('down');$('moreNews').setAttribute('aria-expanded',all)}
 showNews();$('moreNews').onclick=()=>showNews($('moreNews').getAttribute('aria-expanded')!=='true');
 const journals={'PR':'Pattern Recognition','IJCV':'International Journal of Computer Vision','TPAMI':'IEEE Transactions on Pattern Analysis and Machine Intelligence','T-RO':'IEEE Transactions on Robotics','CSUR':'ACM Computing Surveys','TMM':'IEEE Transactions on Multimedia','TIP':'IEEE Transactions on Image Processing','TGRS':'IEEE Transactions on Geoscience and Remote Sensing'};
