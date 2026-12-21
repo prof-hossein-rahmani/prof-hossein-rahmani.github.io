@@ -205,19 +205,37 @@ function focusMap(){
  }
  el('network').scrollTop+=document.querySelector('.netMap').getBoundingClientRect().top-el('network').getBoundingClientRect().top-64;
 }
+const shared=el('sharedPapers'),sharedResults=el('sharedResults'),sharedMore=el('sharedMore');
+function showPapers(name,papers,institution=false,expand=true){
+ sharedResults.replaceChildren();
+ shared.hidden=!papers.length;
+ shared.open=expand && papers.length>0;
+ sharedMore.onclick=null;
+ if(!papers.length)return;
+ el('sharedTitle').textContent='Shared publications ('+papers.length+') · '+name;
+ el('sharedScope').hidden=!institution;
+ let limit=6;
+ function update(){
+  renderPublicationList(sharedResults,papers.slice(0,limit));
+  sharedMore.hidden=papers.length<=limit;
+ }
+ sharedMore.onclick=()=>{
+  const firstNew=limit;
+  limit+=8;
+  update();
+  sharedResults.querySelectorAll('article')[firstNew]?.querySelector('a').focus({preventScroll:true});
+ };
+ update();
+}
 function showPerson(a,i=a.sites[0]){
- if(i!==undefined)choose(i,true);
+ if(i!==undefined)choose(i,true,false);
  else{selected=-1;select.selectedIndex=-1;paused=true;sync();draw(0)}
  mark(a.name);
  detail.textContent=a.name+' · '+(i===undefined?'Affiliation unconfirmed':places[i][0]+' · '+places[i][1]);
  info.replaceChildren();info.scrollTop=0;
  if(a.sites.length>1)for(const site of a.sites)button(info,places[site][0],()=>showPerson(a,site));
  projectsFor(a.projects);
- if(a.papers.length){
-  const d=add(info,'details','');d.open=true;
-  add(d,'summary','Shared publications ('+a.papers.length+')');
-  for(const p of a.papers)link(d,p.year+' · '+p.title,p.url||p.preprint||p.record||'/publications/?q='+encodeURIComponent(p.title));
- }
+ showPapers(a.name,a.papers);
  focusMap();
 }
 function results(){
@@ -235,11 +253,14 @@ function results(){
 }
 search.oninput=filter.onchange=results;
 search.onkeydown=e=>{if(e.key==='Enter')list.firstElementChild?.click()};
-el('netReset').onclick=()=>{search.value=filter.value='';results();choose(0,true)};
+el('netReset').onclick=()=>{search.value=filter.value='';results();choose(0,true,true,false)};
 results();
-function choose(i,center){
+function choose(i,center,showInstitution=true,expand=true){
  selected=i;select.value=i;
  const [name,country,lat,lon0,names,kind]=places[i];
+ if(center){lon=lon0;tilt=lat;paused=true;sync()}
+ draw(0);
+ if(!showInstitution)return;
  mark(name);
  detail.textContent=[name,country,i===0?'Research hub':kind].filter(Boolean).join(' · ');
  info.replaceChildren();info.scrollTop=0;
@@ -249,8 +270,9 @@ function choose(i,center){
   const group=add(info,'div','');
   for(const n of [...names].sort())button(group,n,()=>showPerson(people.get(n),i));
  }
- if(center){lon=lon0;tilt=lat;paused=true;sync()}
- draw(0);
+ // Preserve the publication catalogue order, including papers with several co-authors here.
+ const ids=new Set(names.flatMap(n=>people.get(n).papers.map(p=>p.id)));
+ showPapers(name,publications.filter(p=>ids.has(p.id)),true,expand);
 }
 function vector(lat,lng){return [Math.cos(lat*rad)*Math.cos(lng*rad),Math.sin(lat*rad),Math.cos(lat*rad)*Math.sin(lng*rad)]}
 function project(v,r=R){const a=lon*rad,b=tilt*rad,x=v[2]*Math.cos(a)-v[0]*Math.sin(a),z=v[0]*Math.cos(a)+v[2]*Math.sin(a),y=v[1];return [X+r*x,Y-r*(y*Math.cos(b)-z*Math.sin(b)),y*Math.sin(b)+z*Math.cos(b)]}
@@ -287,5 +309,5 @@ cv.onkeydown=e=>{
 cv.onpointerdown=e=>{drag=true;last=e.clientX;lastY=e.clientY;moved=0;paused=true;sync();cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(drag){let dx=e.clientX-last,dy=e.clientY-lastY;moved+=Math.hypot(dx,dy);lon-=dx*.5;tilt=Math.max(-89.9,Math.min(89.9,tilt+dy*.5));last=e.clientX;lastY=e.clientY;draw(0)}};cv.onpointerup=e=>{drag=false;if(moved<5){let b=cv.getBoundingClientRect(),scale=Math.max(b.width/900,b.height/470),x=450+(e.clientX-b.left-b.width/2)/scale,y=235+(e.clientY-b.top-b.height/2)/scale,p=pins.map(([a,b,i])=>[i,Math.hypot(x-a,y-b)]).filter(q=>q[1]<14).sort((a,b)=>a[1]-b[1]);if(p.length){const k=p.findIndex(q=>q[0]===selected);choose(p[(k+1)%p.length][0],false)}}};cv.onpointercancel=()=>drag=false;
 document.addEventListener('visibilitychange',sync);if('IntersectionObserver'in window)new IntersectionObserver(es=>{visible=es[0].isIntersecting;sync()}).observe(cv);
 fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(t=>{land=t.arcs.map(a=>{let x=0,y=0;return a.map(p=>{x+=p[0];y+=p[1];return vector(y*t.transform.scale[1]+t.transform.translate[1],x*t.transform.scale[0]+t.transform.translate[0])})});draw(0)}).catch(()=>{});
-choose(0,false);sync();
+choose(0,false,true,false);sync();
 })();

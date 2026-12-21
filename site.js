@@ -77,6 +77,14 @@ function presentationLabel(p) {
 function distinction(p) {
   return ['Oral','Spotlight','Best Scientific Paper Award'].includes(p.note) ? p.note : '';
 }
+// Both the Publications page and the collaboration map use the same records and actions.
+function renderPublicationList(container,records,groupYears=true){
+ container.innerHTML=records.map((p,i)=>(groupYears&&(i===0||records[i-1].year!==p.year)?'<h3 class="pub-year">'+p.year+'</h3>':'')+'<article><div class="venue">'+p.venue+' '+p.year+(distinction(p)?'<span class="distinction">'+presentationLabel(p)+'</span>':'<small>'+(journals[p.venue]?'Journal':'Conference')+'</small>')+'</div><div><h3><a class="title" href="'+(p.url||p.preprint||p.record)+'">'+p.title+'</a></h3><p>'+p.authors.replace(/\b(?:Hossein|H) Rahmani\b/g,name=>'<strong>'+name+'</strong>')+'</p><div class="actions">'+(p.url?'<a href="'+p.url+'">PDF</a>':'')+(p.preprint?'<a href="'+p.preprint+'">arXiv</a>':'')+(p.record?'<a href="'+p.record+'">'+(p.record.includes('scholar.google.com')?'Scholar':'DBLP')+'</a>':'')+resourceLinks(p)+'<button data-id="'+p.id+'">BibTeX</button><span>'+p.topics.join(' · ')+'</span></div></div></article>').join('');
+ container.onclick=e=>{
+  const button=e.target.closest('button[data-id]');
+  if(button)cite(publications.find(p=>p.id===Number(button.dataset.id)));
+ };
+}
 function render(reset=true){
  if(reset)limit=6;
  const words=q.value.toLowerCase().trim().split(/\s+/).map(clean);
@@ -84,10 +92,10 @@ function render(reset=true){
  if(sort.value==='older')filtered.sort((a,b)=>a.year-b.year);if(sort.value==='alpha')filtered.sort((a,b)=>a.title.localeCompare(b.title));
  for(const a of $('topics').children)a.setAttribute('aria-pressed',a.dataset.topic===topic);
  const n=filtered.length;$('count').textContent='Showing '+Math.min(n,limit)+' of '+n+(n===1?' publication':' publications');$('reset').hidden=!(q.value||topic||y.value||v.value||sort.value!=='recent');$('export').hidden=!n;
- $('results').innerHTML=filtered.slice(0,limit).map((p,i)=>(sort.value!=='alpha'&&(i===0||filtered[i-1].year!==p.year)?'<h3 class="pub-year">'+p.year+'</h3>':'')+'<article><div class="venue">'+p.venue+' '+p.year+(distinction(p)?'<span class="distinction">'+presentationLabel(p)+'</span>':'<small>'+(journals[p.venue]?'Journal':'Conference')+'</small>')+'</div><div><h3><a class="title" href="'+(p.url||p.preprint||p.record)+'">'+p.title+'</a></h3><p>'+p.authors.replace(/\b(?:Hossein|H) Rahmani\b/g,(_,name)=>'<strong>'+_+'</strong>')+'</p><div class="actions">'+(p.url?'<a href="'+p.url+'">PDF</a>':'')+(p.preprint?'<a href="'+p.preprint+'">arXiv</a>':'')+(p.record?'<a href="'+p.record+'">'+(p.record.includes('scholar.google.com')?'Scholar':'DBLP')+'</a>':'')+resourceLinks(p)+'<button data-id="'+p.id+'">BibTeX</button><span>'+p.topics.join(' · ')+'</span></div></div></article>').join('')||'<p>No papers match these filters. Try a different title, year or author.</p>';
+ renderPublicationList($('results'),filtered.slice(0,limit),sort.value!=='alpha');
+ if(!n)$('results').innerHTML='<p>No papers match these filters. Try a different title, year or author.</p>';
  $('more').hidden=n<=limit;
 }
-$('results').onclick=e=>{if(e.target.dataset.id)cite(publications.find(p=>p.id===+e.target.dataset.id))};
 for(const t of ['',...Object.keys(themeTopics)]){const b=document.createElement('button');b.textContent=t||'All topics';b.dataset.topic=t;b.onclick=()=>{topic=t;render()};$('topics').append(b)}
 for(const el of [q,y,v,sort])el.oninput=()=>render();
 function reset(t='',word=''){topic=t;q.value=word;y.value=v.value='';sort.value='recent';render()}
