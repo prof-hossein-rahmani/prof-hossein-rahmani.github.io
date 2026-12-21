@@ -140,12 +140,14 @@ for(const [i,label] of [['shield','Trustworthy, Privacy-Preserving and Secure AI
 }
 const pi='Principal Investigator',co='Co-Investigator',base='https://research.lancaster-university.uk/en/';
 const grants=[
-['2025–2026','SPRITE+','Accessibility of AI face anti-spoofing for marginalised Australian communities',pi,'EPSRC','sprite-assessing-the-accessibility-of-ai-based-face-anti-spoofing'],
-['2020–2024','TAILOR','Foundations of trustworthy AI through reasoning, learning and optimisation',pi,'European Commission · Horizon 2020','h2020-foundations-of-trustworthy-ai-integrating-reasoning-learnin'],
-['2019–2024','H-Unique','Using anatomical variation to distinguish individual hands in images',co,'European Research Council','h-unique-in-search-of-uniqueness-harnessing-anatomical-hand-varia'],
-['2022–2023','Station 10','Accelerated Knowledge Transfer Project with Station 10 Ltd',pi,'Innovate UK and Station10 Limited'],
+['2025–2026','SPRITE+','Accessibility of AI face anti-spoofing for marginalised Australian communities',pi,'EPSRC · £5,000','sprite-assessing-the-accessibility-of-ai-based-face-anti-spoofing'],
+['2020–2024','TAILOR','Foundations of trustworthy AI through reasoning, learning and optimisation',pi,'European Commission · Horizon 2020 · £107,297.09','h2020-foundations-of-trustworthy-ai-integrating-reasoning-learnin'],
+['2019–2024','H-Unique','Using anatomical variation to distinguish individual hands in images',co,'European Research Council · £1,899,705.28 (£157,432.03 + £1,742,273.25)','h-unique-in-search-of-uniqueness-harnessing-anatomical-hand-varia'],
+['2022–2023','Station 10','Accelerated Knowledge Transfer Project with Station 10 Ltd',pi,'Innovate UK (£25,625) and Station10 Limited (£2,847) · Total £28,472'],
+['2021–2022','Tackling Waste Crime','IAA: Tackling Waste Crime through Satellite Imagery Data · EPSRC: Sep 2021–Feb 2022; ESRC: Sep 2021–Nov 2022',pi,'EPSRC (£4,130) and ESRC (£4,130) · Total £8,260'],
+['2020–2024','Target-Aware High-Quality Video Generation','Target-Aware High-Quality Video Generation via 3D CNN based Self-Supervised Adversary Learning',co,'Huawei Technologies Co., Ltd. · £53,435.27'],
 ['2021–2022','Biometric AI','Identifying suspects of serious crime in large datasets using biometrics',co,'Lancaster University','biometric-based-artificial-intelligence-to-identify-suspects-of-s'],
-['2019–2020','FAST','Fast autonomous screening on trains',pi,'In partnership with Digital Rail Limited','fast-autonomous-screening-on-trains'],
+['2019–2020','FAST','Fast autonomous screening on trains',pi,'Defence and Security Accelerator (DASA) · Over £100,000 (approximate) · Digital Rail Limited','fast-autonomous-screening-on-trains'],
 ['2018–2019','Healthcare Robotics','3D computer vision for automated healthcare monitoring',co,'With Mohammed Bennamoun, principal investigator']];
 function projects(){const filter=$('grantRole').value;$('projects').innerHTML=grants.filter(g=>!filter||g[3]===filter).map(([d,title,desc,role,info,url])=>'<div class="project"><time>'+d+'</time><div><h3><a href="'+base+(url?'projects/'+url+'/':'persons/hossein-rahmani/')+'">'+title+'</a></h3>'+desc+'</div><div><strong>'+role+'</strong><p>'+info+'</p></div></div>').join('')}
 $('grantRole').onchange=projects;projects();locate();
