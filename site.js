@@ -112,7 +112,7 @@ render();
 for(const [i,label] of [['shield','Trustworthy, Privacy-Preserving and Secure AI'],['stars','Generative AI and Multimodal Foundation Models'],['cube','Human Action Understanding and 3D Perception']]){
  const b=document.createElement('button');b.innerHTML='<span>'+icon(i)+'</span>'+label;b.title='Show related papers';b.onclick=()=>jump(label);$('areas')?.append(b)
 }
-const pi='Principal investigator',co='Co-investigator',base='https://research.lancaster-university.uk/en/';
+const pi='Principal Investigator',co='Co-Investigator',base='https://research.lancaster-university.uk/en/';
 const grants=[
 ['2025–2026','SPRITE+','Accessibility of AI face anti-spoofing for marginalised Australian communities',pi,'EPSRC','sprite-assessing-the-accessibility-of-ai-based-face-anti-spoofing'],
 ['2020–2024','TAILOR','Foundations of trustworthy AI through reasoning, learning and optimisation',pi,'European Commission · Horizon 2020','h2020-foundations-of-trustworthy-ai-integrating-reasoning-learnin'],
@@ -120,7 +120,7 @@ const grants=[
 ['2022–2023','Station 10','Accelerated Knowledge Transfer Project with Station 10 Ltd',pi,'Innovate UK and Station10 Limited'],
 ['2021–2022','Biometric AI','Identifying suspects of serious crime in large datasets using biometrics',co,'Lancaster University','biometric-based-artificial-intelligence-to-identify-suspects-of-s'],
 ['2019–2020','FAST','Fast autonomous screening on trains',pi,'In partnership with Digital Rail Limited','fast-autonomous-screening-on-trains'],
-['2018–2019','Healthcare robotics','3D computer vision for automated healthcare monitoring',co,'With Mohammed Bennamoun, principal investigator']];
+['2018–2019','Healthcare Robotics','3D computer vision for automated healthcare monitoring',co,'With Mohammed Bennamoun, principal investigator']];
 function projects(){const filter=$('grantRole').value;$('projects').innerHTML=grants.filter(g=>!filter||g[3]===filter).map(([d,title,desc,role,info,url])=>'<div class="project"><time>'+d+'</time><div><h3><a href="'+base+(url?'projects/'+url+'/':'persons/hossein-rahmani/')+'">'+title+'</a></h3>'+desc+'</div><div><strong>'+role+'</strong><p>'+info+'</p></div></div>').join('')}
 $('grantRole').onchange=projects;projects();locate();
 
