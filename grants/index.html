@@ -297,22 +297,31 @@
   'TAILOR':['https://upload.wikimedia.org/wikipedia/commons/b/b7/Flag_of_Europe.svg','European Union','eu','Funded by the European Union’s Horizon 2020 programme · Grant 952215'],
   'H-Unique':['https://erc.europa.eu/sites/default/files/2025-08/LOGO_ERC-FLAG_EU-no%20text.png','European Research Council and European Union','','Funded by the European Research Council under the European Union’s Horizon 2020 programme · Grant 787768'],
   'Station 10':['https://upload.wikimedia.org/wikipedia/commons/a/a1/UKRI_IUK-Logo_Horiz-RGB.png','UKRI Innovate UK'],
-  'Biometric AI':[document.querySelector('.header-lancaster img').src,'Lancaster University'],
+  'Biometric AI':[
+    ['https://commons.wikimedia.org/wiki/Special:FilePath/UKRI_ESR_Council-Logo_Horiz-RGB.png','UKRI ESRC'],
+    ['https://upload.wikimedia.org/wikipedia/commons/9/9c/UKRI_EPSR_Council-Logo_Horiz-RGB.png','UKRI EPSRC']],
+  'Tackling Waste Crime':[
+    ['https://commons.wikimedia.org/wiki/Special:FilePath/UKRI_ESR_Council-Logo_Horiz-RGB.png','UKRI ESRC'],
+    ['https://upload.wikimedia.org/wikipedia/commons/9/9c/UKRI_EPSR_Council-Logo_Horiz-RGB.png','UKRI EPSRC']],
+  'Target-Aware High-Quality Video Generation':['https://commons.wikimedia.org/wiki/Special:FilePath/Huawei_Standard_logo.svg','Huawei'],
+  'FAST':['https://www.gov.uk/assets/frontend/govuk-crest-2x.png','UK Government – Defence and Security Accelerator'],
   'Healthcare Robotics':['https://static.weboffice.uwa.edu.au/visualid/devcore/1/_assets/img/uwacrest-small-white.svg','University of Western Australia','uwa','University of Western Australia · With Mohammed Bennamoun, principal investigator']
  };
  function addMarks(){
   for(const row of document.querySelectorAll('#projects .project')){
    const mark=marks[row.querySelector('h3').textContent.trim()];
    if(!mark||row.querySelector('.funding-mark'))continue;
-   const [src,name,variant='',caption]=mark;
+   const entries=Array.isArray(mark[0])?mark:[mark];
+   for(const [src,name,variant='',caption] of entries){
    const label=row.querySelector('p');
    if(caption)label.textContent=caption;
    const img=new Image();
    img.className='funding-mark '+variant;
    img.alt=name;
-   img.onerror=()=>{img.hidden=true};
+   img.onerror=()=>{const fallback=document.createElement('span');fallback.className='funding-mark';fallback.textContent=name;fallback.style.cssText='display:inline-block;padding:6px 10px;border:1px solid var(--line);border-radius:5px;font-size:.85rem';img.replaceWith(fallback)};
    img.src=src;
    label.after(img);
+   }
   }
  }
  addMarks();
