@@ -59,9 +59,35 @@ function officialPublication(p){
  const match=p.supplement && decodeURIComponent(p.supplement).match(/\/esm\/(?:chp|art):(10\.[^/]+\/[^/]+)\//);
  return match?'https://doi.org/'+match[1]:'';
 }
+Object.assign(conferences,{
+ BMVC:'British Machine Vision Conference',WACV:'IEEE/CVF Winter Conference on Applications of Computer Vision',
+ ICASSP:'IEEE International Conference on Acoustics, Speech and Signal Processing',
+ ICME:'IEEE International Conference on Multimedia and Expo',ACCV:'Asian Conference on Computer Vision',
+ IPTA:'International Conference on Image Processing Theory, Tools and Applications',
+ IJCB:'IEEE International Joint Conference on Biometrics',
+ IDC:'International Conference on Digital Content, Multimedia Technology and its Applications',
+ PDCCS:'International Conference on Parallel and Distributed Computing and Communication Systems',
+ 'ICCV Workshop':'IEEE/CVF International Conference on Computer Vision Workshops',
+ 'ECCV Workshop':'European Conference on Computer Vision Workshops'
+});
+function publicationType(p){
+ return p.type || (journals[p.venue]?'article':/^(arXiv|Preprint|Unspecified)$/.test(p.venue)?'misc':'inproceedings');
+}
 function bib(p){
- const journal=journals[p.venue],name=p.authors.split(',')[0].split(' ').pop()+p.year+p.title.split(/[ :-]/)[0]+p.id;
- return '@'+(journal?'article':'inproceedings')+'{'+name+',\n  title = {{'+p.title+'}},\n  author = {'+p.authors.replaceAll(', ',' and ')+'},\n  '+(journal?'journal':'booktitle')+' = {'+(journal||conferences[p.venue]||p.venue)+'},\n  year = {'+p.year+'},\n'+(p.pages?'  pages = {'+p.pages.replace('-','--')+'},\n':'')+'  url = {'+(officialPublication(p)||p.record||p.preprint)+'}\n}';
+ const type=publicationType(p), preprint=type==='misc';
+ const fields={title:'{'+p.title+'}',author:p.authors.split(', ').join(' and ')};
+ if(type==='article')fields.journal=journals[p.venue]||p.venue;
+ if(type==='incollection'||type==='inproceedings')fields.booktitle=conferences[p.venue]||p.venue;
+ if(preprint)fields.note='Preprint';
+ if((p.note==='Accepted'||p.id===105) && !officialPublication(p) && !preprint)fields.note='Accepted for publication';
+ Object.assign(fields,{year:p.year,volume:p.volume,number:p.number,pages:p.pages?.replace(/[-–]+/,'--'),articleno:p.articleno,
+ series:p.series,publisher:p.publisher,doi:p.doi,url:preprint?(p.preprint||p.manuscript):officialPublication(p)});
+ const key=p.authors.split(',')[0].split(' ').pop().replace(/[^A-Za-z]/g,'')+p.year+'pub'+p.id;
+ const rows=Object.entries(fields).filter(([,v])=>v).map(([k,v])=>{
+   const value=['url','doi'].includes(k)?v:String(v).replace(/[&%_#$]/g,'\\$&');
+   return '  '+k+' = {'+value+'}';
+ });
+ return '@'+type+'{'+key+',\n'+rows.join(',\n')+'\n}';
 }
 const save=(s,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'application/x-bibtex'}));a.download=name+'.bib';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 let timer;
@@ -69,7 +95,7 @@ async function copy(s,button){let ok=true;try{await navigator.clipboard.writeTex
 clearTimeout(timer);if(button===$('copy')){button.textContent=ok?'Copied':'Select text above';timer=setTimeout(()=>button.innerHTML=icon('copy')+'Copy citation',1800)}else{$('toast').textContent=ok?'Email copied':s;timer=setTimeout(()=>$('toast').textContent='',2500)}}
 $('copyEmail').onclick=()=>copy('h.rahmani@lancaster.ac.uk');
 $('close').onclick=()=>$('cite').close();
-function cite(p){if(p.record && p.record.startsWith('https://dblp.org/rec/')){window.open(p.record+'.html?view=bibtex','_blank','noopener');return;}const s=bib(p);$('cite').querySelector('textarea').value=s;$('save').onclick=()=>save(s,'rahmani-'+p.year+'-'+p.id);$('copy').onclick=()=>copy(s,$('copy'));$('cite').showModal()}
+function cite(p){$('citeTitle').textContent=publicationType(p)==='misc'?'BibTeX Citation (Preprint)':'BibTeX Citation';const s=bib(p);$('cite').querySelector('textarea').value=s;$('save').onclick=()=>save(s,'rahmani-'+p.year+'-'+p.id);$('copy').onclick=()=>copy(s,$('copy'));$('cite').showModal()}
 const q=$('query'),y=$('year'),v=$('venue'),sort=$('sort');
 for(const k of ['year','venue'])for(const a of [...new Set(publications.map(p=>p[k]))].sort(k==='year'?(a,b)=>b-a:undefined))$(k).add(new Option(a,a));
 const themeTopics={'Trustworthy, Privacy-Preserving and Secure AI':['Trustworthy AI'],'Generative AI and Multimodal Foundation Models':['Generative AI','Multimodal Learning'],'Human Action Understanding and 3D Perception':['Human Motion','3D Vision & Robotics','Visual Recognition']};
@@ -85,7 +111,7 @@ function distinction(p) {
 }
 // Both the Publications page and the collaboration map use the same records and actions.
 function renderPublicationList(container,records,groupYears=true){
- container.innerHTML=records.map((p,i)=>(groupYears&&(i===0||records[i-1].year!==p.year)?'<h3 class="pub-year">'+p.year+'</h3>':'')+'<article><div class="venue">'+p.venue+' '+p.year+(distinction(p)?'<span class="distinction">'+presentationLabel(p)+'</span>':'<small>'+(journals[p.venue]?'Journal':'Conference')+'</small>')+'</div><div><h3><a class="title" href="'+(officialPublication(p)||p.preprint||p.record||'#')+'">'+p.title+'</a></h3><p>'+p.authors.replace(/\b(?:Hossein|H) Rahmani\b/g,name=>'<strong>'+name+'</strong>')+'</p><div class="actions">'+(officialPublication(p)?'<a href="'+officialPublication(p)+'">Official publication</a>':'')+(p.preprint?'<a href="'+p.preprint+'">arXiv</a>':'')+resourceLinks(p)+(p.record?'<a href="'+p.record+'">'+(p.record.includes('scholar.google.com')?'Scholar':'DBLP')+'</a>':'')+'<button data-id="'+p.id+'">BibTeX</button><span>'+p.topics.join(' · ')+'</span></div></div></article>').join('');
+ container.innerHTML=records.map((p,i)=>(groupYears&&(i===0||records[i-1].year!==p.year)?'<h3 class="pub-year">'+p.year+'</h3>':'')+'<article><div class="venue">'+p.venue+' '+p.year+(distinction(p)?'<span class="distinction">'+presentationLabel(p)+'</span>':'<small>'+(({article:'Journal',misc:'Preprint',book:'Book',incollection:'Book chapter'})[publicationType(p)]||'Conference')+'</small>')+'</div><div><h3><a class="title" href="'+(officialPublication(p)||p.preprint||p.manuscript||p.record||'#')+'">'+p.title+'</a></h3><p>'+p.authors.replace(/\b(?:Hossein|H) Rahmani\b/g,name=>'<strong>'+name+'</strong>')+'</p><div class="actions">'+(officialPublication(p)?'<a href="'+officialPublication(p)+'">Official publication</a>':'')+(p.preprint?'<a href="'+p.preprint+'">arXiv</a>':'')+resourceLinks(p)+(p.record?'<a href="'+p.record+'">'+(p.record.includes('scholar.google.com')?'Scholar':p.record.includes('/journals/corr/')?'DBLP (preprint)':'DBLP')+'</a>':'')+'<button data-id="'+p.id+'">'+(publicationType(p)==='misc'?'BibTeX (preprint)':'BibTeX')+'</button><span>'+p.topics.join(' · ')+'</span></div></div></article>').join('');
  container.onclick=e=>{
   const button=e.target.closest('button[data-id]');
   if(button)cite(publications.find(p=>p.id===Number(button.dataset.id)));
