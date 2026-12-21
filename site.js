@@ -144,9 +144,9 @@ const grants=[
 ['2020–2024','TAILOR','Foundations of trustworthy AI through reasoning, learning and optimisation',pi,'European Commission · Horizon 2020','h2020-foundations-of-trustworthy-ai-integrating-reasoning-learnin'],
 ['2019–2024','H-Unique','Using anatomical variation to distinguish individual hands in images',co,'European Research Council','h-unique-in-search-of-uniqueness-harnessing-anatomical-hand-varia'],
 ['2022–2023','Station 10','Accelerated Knowledge Transfer Project with Station 10 Ltd',pi,'Innovate UK and Station10 Limited'],
-['2021–2022','Tackling Waste Crime','IAA: Tackling Waste Crime through Satellite Imagery Data · EPSRC: Sep 2021–Feb 2022; ESRC: Sep 2021–Nov 2022',pi,'EPSRC and ESRC'],
+['2021–2022','Tackling Waste Crime','IAA: Tackling Waste Crime through Satellite Imagery Data',pi,'EPSRC and ESRC'],
 ['2020–2024','Target-Aware High-Quality Video Generation','Target-Aware High-Quality Video Generation via 3D CNN based Self-Supervised Adversary Learning',co,'Huawei Technologies Co., Ltd.'],
-['2021–2022','Biometric AI','IAA: Biometric-based artificial intelligence to identify suspects of serious crime in large datasets · Sep 2021–Aug 2022',co,'EPSRC and ESRC','https://wp.lancs.ac.uk/icvl/2021/07/30/biometric-based-artificial-intelligence-to-identify-suspects-of-serious-crime-in-large-datasets/'],
+['2021–2022','Biometric AI','IAA: Biometric-based artificial intelligence to identify suspects of serious crime in large datasets',co,'EPSRC and ESRC','https://wp.lancs.ac.uk/icvl/2021/07/30/biometric-based-artificial-intelligence-to-identify-suspects-of-serious-crime-in-large-datasets/'],
 ['2019–2020','FAST','Fast autonomous screening on trains',pi,'Defence and Security Accelerator (DASA) · Digital Rail Limited','fast-autonomous-screening-on-trains'],
 ['2018–2019','Healthcare Robotics','3D computer vision for automated healthcare monitoring',co,'With Mohammed Bennamoun, principal investigator']];
 function projects(){const filter=$('grantRole').value;$('projects').innerHTML=grants.filter(g=>!filter||g[3]===filter).map(([d,title,desc,role,info,url])=>'<div class="project"><time>'+d+'</time><div><h3><a href="'+(url?.startsWith('https://')?url:base+(url?'projects/'+url+'/':'persons/hossein-rahmani/'))+'">'+title+'</a></h3>'+desc+'</div><div><strong>'+role+'</strong><p>'+info+'</p></div></div>').join('')}
