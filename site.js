@@ -53,9 +53,15 @@ function showNews(all=false){$('news').innerHTML=news.slice(0,all?news.length:4)
 showNews();$('moreNews').onclick=()=>showNews($('moreNews').getAttribute('aria-expanded')!=='true');
 const journals={'PR':'Pattern Recognition','IJCV':'International Journal of Computer Vision','TPAMI':'IEEE Transactions on Pattern Analysis and Machine Intelligence','T-RO':'IEEE Transactions on Robotics','CSUR':'ACM Computing Surveys','TMM':'IEEE Transactions on Multimedia','TIP':'IEEE Transactions on Image Processing','TGRS':'IEEE Transactions on Geoscience and Remote Sensing'};
 const conferences={'ICLR':'International Conference on Learning Representations','CVPR':'IEEE/CVF Conference on Computer Vision and Pattern Recognition','ICCV':'IEEE International Conference on Computer Vision','ECCV':'European Conference on Computer Vision','NeurIPS':'Advances in Neural Information Processing Systems','ICML':'International Conference on Machine Learning','ICRA':'IEEE International Conference on Robotics and Automation','ACM MM':'ACM International Conference on Multimedia','ICPR':'International Conference on Pattern Recognition','AAAI':'AAAI Conference on Artificial Intelligence'};
+function officialPublication(p){
+ if(p.official) return p.official;
+ if(p.url && !/arxiv\.org|scholar\.google\.com|dblp\.org/.test(p.url)) return p.url;
+ const match=p.supplement && decodeURIComponent(p.supplement).match(/\/esm\/(?:chp|art):(10\.[^/]+\/[^/]+)\//);
+ return match?'https://doi.org/'+match[1]:'';
+}
 function bib(p){
  const journal=journals[p.venue],name=p.authors.split(',')[0].split(' ').pop()+p.year+p.title.split(/[ :-]/)[0]+p.id;
- return '@'+(journal?'article':'inproceedings')+'{'+name+',\n  title = {{'+p.title+'}},\n  author = {'+p.authors.replaceAll(', ',' and ')+'},\n  '+(journal?'journal':'booktitle')+' = {'+(journal||conferences[p.venue]||p.venue)+'},\n  year = {'+p.year+'},\n'+(p.pages?'  pages = {'+p.pages.replace('-','--')+'},\n':'')+'  url = {'+(p.url||p.record||p.preprint)+'}\n}';
+ return '@'+(journal?'article':'inproceedings')+'{'+name+',\n  title = {{'+p.title+'}},\n  author = {'+p.authors.replaceAll(', ',' and ')+'},\n  '+(journal?'journal':'booktitle')+' = {'+(journal||conferences[p.venue]||p.venue)+'},\n  year = {'+p.year+'},\n'+(p.pages?'  pages = {'+p.pages.replace('-','--')+'},\n':'')+'  url = {'+(officialPublication(p)||p.record||p.preprint)+'}\n}';
 }
 const save=(s,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'application/x-bibtex'}));a.download=name+'.bib';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 let timer;
@@ -63,7 +69,7 @@ async function copy(s,button){let ok=true;try{await navigator.clipboard.writeTex
 clearTimeout(timer);if(button===$('copy')){button.textContent=ok?'Copied':'Select text above';timer=setTimeout(()=>button.innerHTML=icon('copy')+'Copy citation',1800)}else{$('toast').textContent=ok?'Email copied':s;timer=setTimeout(()=>$('toast').textContent='',2500)}}
 $('copyEmail').onclick=()=>copy('h.rahmani@lancaster.ac.uk');
 $('close').onclick=()=>$('cite').close();
-function cite(p){const s=bib(p);$('cite').querySelector('textarea').value=s;$('save').onclick=()=>save(s,'rahmani-'+p.year+'-'+p.id);$('copy').onclick=()=>copy(s,$('copy'));$('cite').showModal()}
+function cite(p){if(p.record && p.record.startsWith('https://dblp.org/rec/')){window.open(p.record+'.html?view=bibtex','_blank','noopener');return;}const s=bib(p);$('cite').querySelector('textarea').value=s;$('save').onclick=()=>save(s,'rahmani-'+p.year+'-'+p.id);$('copy').onclick=()=>copy(s,$('copy'));$('cite').showModal()}
 const q=$('query'),y=$('year'),v=$('venue'),sort=$('sort');
 for(const k of ['year','venue'])for(const a of [...new Set(publications.map(p=>p[k]))].sort(k==='year'?(a,b)=>b-a:undefined))$(k).add(new Option(a,a));
 const themeTopics={'Trustworthy, Privacy-Preserving and Secure AI':['Trustworthy AI'],'Generative AI and Multimodal Foundation Models':['Generative AI','Multimodal Learning'],'Human Action Understanding and 3D Perception':['Human Motion','3D Vision & Robotics','Visual Recognition']};
@@ -79,7 +85,7 @@ function distinction(p) {
 }
 // Both the Publications page and the collaboration map use the same records and actions.
 function renderPublicationList(container,records,groupYears=true){
- container.innerHTML=records.map((p,i)=>(groupYears&&(i===0||records[i-1].year!==p.year)?'<h3 class="pub-year">'+p.year+'</h3>':'')+'<article><div class="venue">'+p.venue+' '+p.year+(distinction(p)?'<span class="distinction">'+presentationLabel(p)+'</span>':'<small>'+(journals[p.venue]?'Journal':'Conference')+'</small>')+'</div><div><h3><a class="title" href="'+(p.url||p.preprint||p.record)+'">'+p.title+'</a></h3><p>'+p.authors.replace(/\b(?:Hossein|H) Rahmani\b/g,name=>'<strong>'+name+'</strong>')+'</p><div class="actions">'+(p.url?'<a href="'+p.url+'">PDF</a>':'')+(p.preprint?'<a href="'+p.preprint+'">arXiv</a>':'')+(p.record?'<a href="'+p.record+'">'+(p.record.includes('scholar.google.com')?'Scholar':'DBLP')+'</a>':'')+resourceLinks(p)+'<button data-id="'+p.id+'">BibTeX</button><span>'+p.topics.join(' · ')+'</span></div></div></article>').join('');
+ container.innerHTML=records.map((p,i)=>(groupYears&&(i===0||records[i-1].year!==p.year)?'<h3 class="pub-year">'+p.year+'</h3>':'')+'<article><div class="venue">'+p.venue+' '+p.year+(distinction(p)?'<span class="distinction">'+presentationLabel(p)+'</span>':'<small>'+(journals[p.venue]?'Journal':'Conference')+'</small>')+'</div><div><h3><a class="title" href="'+(officialPublication(p)||p.preprint||p.record||'#')+'">'+p.title+'</a></h3><p>'+p.authors.replace(/\b(?:Hossein|H) Rahmani\b/g,name=>'<strong>'+name+'</strong>')+'</p><div class="actions">'+(officialPublication(p)?'<a href="'+officialPublication(p)+'">Official publication</a>':'')+(p.preprint?'<a href="'+p.preprint+'">arXiv</a>':'')+resourceLinks(p)+(p.record?'<a href="'+p.record+'">'+(p.record.includes('scholar.google.com')?'Scholar':'DBLP')+'</a>':'')+'<button data-id="'+p.id+'">BibTeX</button><span>'+p.topics.join(' · ')+'</span></div></div></article>').join('');
  container.onclick=e=>{
   const button=e.target.closest('button[data-id]');
   if(button)cite(publications.find(p=>p.id===Number(button.dataset.id)));
@@ -121,12 +127,13 @@ $('grantRole').onchange=projects;projects();locate();
 /* Publication records are the single source for both sets of resource links. */
 function resourceEntries(p) {
   const links = new Map();
+  if (p.supplement) links.set(p.supplement, p.supplement.endsWith('.zip') ? 'Supp. (ZIP)' : 'Supp. (PDF)');
+  if (p.appendix) links.set(p.appendix, p.appendixLabel || 'Appendix');
+
   if (p.code) links.set(p.code, p.codeLabel || 'Code');
   if (p.project && !links.has(p.project)) links.set(p.project, p.projectLabel || 'Project page');
   for (const [label,url] of p.resources || []) links.set(url,label);
   for (const [label,url] of p.datasets || []) links.set(url,label);
-  if (p.supplement) links.set(p.supplement, p.supplement.endsWith('.zip') ? 'Supp. (ZIP)' : 'Supp. (PDF)');
-  if (p.appendix) links.set(p.appendix, p.appendixLabel || 'Appendix');
   return links;
 }
 
@@ -175,7 +182,7 @@ function setupResources() {
       const meta = document.createElement('small'), heading = document.createElement('h4');
       const paper = document.createElement('a'), actions = document.createElement('div');
       meta.textContent = [p.venue,p.year,presentationLabel(p)].filter(Boolean).join(' · ');
-      paper.href = p.url || p.preprint || p.record || p.project || p.code;
+      paper.href = officialPublication(p) || p.preprint || p.record || p.project || p.code;
       paper.textContent = p.resourceName || p.title;
       paper.title = p.title;
       heading.append(paper);
