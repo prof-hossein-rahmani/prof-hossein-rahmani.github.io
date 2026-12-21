@@ -25,19 +25,13 @@ dialog#network{width:min(1140px,96vw);background:var(--page)}
 #network #globeDetail{margin:8px 0 0;min-height:0!important;font-size:.92rem}
 @media(min-width:741px){
  #network .network-inner{padding:6px 18px 12px}
- #network .netMap>div:first-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,34%);align-items:center}
- #network #researchGlobe{grid-row:1/4;aspect-ratio:1.1;object-fit:cover;max-height:41vh;object-position:center}
- #network .netMap>div:first-child>div{grid-column:2}
  #network #netDetails{max-height:25vh;overflow:auto}
  #network #netList{max-height:calc(86vh - 240px)}
 }
 #netDetails>div{display:flex;flex-wrap:wrap;gap:5px}
 #netDetails>div button{margin:0}
 #netDetails strong{display:block;margin-bottom:8px}
-#network #globeToggle{flex-basis:100%}
 #network #globeSelect{text-overflow:ellipsis}
-@media(max-width:740px){#network #globeToggle{flex-basis:auto}}
-@media(min-width:741px){#network #researchGlobe{aspect-ratio:1.5;max-height:min(44vh,400px);min-height:230px}}
 
 /* The People page embeds the network in the normal page flow. */
 main section#network{width:min(86%,1160px);max-height:none;overflow:visible;border:0;background:var(--page);padding:clamp(36px,5vw,67px) 0;scroll-margin-top:8px}
@@ -50,3 +44,11 @@ main section#network #netList{max-height:clamp(280px,54vh,510px)}
 main section#network .netMap{scroll-margin-top:12px}
 @media(max-width:960px){main section#network{width:92%}}
 @media(max-width:740px){main section#network #netList{max-height:150px}}
+#network #researchGlobe{
+ aspect-ratio:1.18;max-height:clamp(350px,58vh,560px);
+ max-width:clamp(665px,110vh,1064px);margin:0 auto 8px;
+ object-fit:cover;object-position:center
+}
+#network #researchGlobe:focus-visible{outline:2px solid #65eaff;outline-offset:2px}
+#network #globeSelect{width:min(100%,440px)}
+@media(max-width:740px){#network #researchGlobe{aspect-ratio:1.03}}

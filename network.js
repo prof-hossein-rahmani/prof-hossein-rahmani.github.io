@@ -1,4 +1,5 @@
 (()=>{const cv=document.getElementById('researchGlobe'),ctx=cv.getContext('2d');if(!ctx)return;
+ctx.scale(2,2);
 const places=[["Lancaster University", "United Kingdom", 54.01, -2.78, ["Haoxuan Qu", "Jun Liu", "Qiuchi Xiang", "Xiaofei Hui", "Yu Xue", "Zhuoling Li", "Jiarui Zhang", "Ming Wang", "Corina Sas", "Zheheng Jiang", "Sue Black", "Bryan M. Williams", "Ritesh Vyas", "Ricki Boswell-Challand", "Plamen Angelov", "Xinyu Yang", "Nada Alsalmi", "Keivan Navaie", "Stephen Mander", "Scott Piao", "Nathanael Baisa", "Haoran Peng", "Nigel Davies", "Sophie Nightingale", "Feixiang Zhou", "Peipei Xu", "Xiaowei Gu", "Andrei Banica", "Jordan Coker", "Filip Zajac", "Indre Aruodziute", "Marko Bracanovic", "Ognyan Harbov", "Abeer Alotaibi", "Bingxi Zhao", "Jiashu Liao", "Rajarajalakshmi Kodhandapani"], ""],
 ["University of Leicester", "United Kingdom", 52.62, -1.12, ["Zheheng Jiang", "Huiyu Zhou", "Feixiang Zhou"], ""],
 ["University of Bristol", "United Kingdom", 51.46, -2.6, ["Majid Mirmehdi", "Shuchao Duan", "Alan Whone"], ""],
@@ -133,7 +134,7 @@ const fullNames={
  "117": "Haoxuan Qu, Qiuchi Xiang, Yujun Cai, Yirui Wu, Majid Mirmehdi, Hossein Rahmani, Jun Liu",
  "118": "Stephen Mander, Scott Piao"
 };
-const select=document.getElementById('globeSelect'),detail=document.getElementById('globeDetail'),toggle=document.getElementById('globeToggle'),rad=Math.PI/180,R=205,X=450,Y=235;let lon=-3,tilt=25,selected=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,drag=false,last=0,lastY=0,moved=0,visible=true,raf=0,pins=[],land=null,previous=0;
+const select=document.getElementById('globeSelect'),detail=document.getElementById('globeDetail'),rad=Math.PI/180,R=205,X=450,Y=235;let lon=-3,tilt=25,selected=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,drag=false,last=0,lastY=0,moved=0,visible=true,raf=0,pins=[],land=null,previous=0;
 // Publication IDs refer to publications.js. Project teams come from Lancaster's
 // project records, SPRITE+, iCVL and the site's People and Grants pages.
 const teams={
@@ -169,7 +170,7 @@ const orgs=places.map(([name,country,,,names,kind],i)=>{
 }).sort(byName);
 for(const item of orgs)select.add(new Option(item.name,item.sites[0]));
 const el=id=>document.getElementById(id),list=el('netList'),search=el('peopleSearch'),filter=el('netFilter'),info=el('netDetails');
-el('networkSummary').textContent=directory.length+' people across '+publications.length+' publications and '+grants.length+' projects. Select a name to see shared work. Markers include past affiliations and company headquarters.';
+el('networkSummary').textContent='Select a name to see shared work. Markers include past affiliations and company headquarters.';
 const normal=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[.ʼ’'–-]/g,'');
 const items=[...directory.sort(byName),...orgs];
 for(const a of items){
@@ -265,16 +266,25 @@ if(pin){
  const [x,y]=pin;
  dot(x,y,8,'#08172a');dot(x,y,5,'#ffd47c');
  ctx.font='600 17px system-ui';
- const label=places[selected][0],width=ctx.measureText(label).width;
- const left=Math.max(8,Math.min(892-width,x-width/2)),top=y<48?y+32:y-18;
+ const label=places[selected][0];
+ const half=Math.min(450,235*cv.clientWidth/(cv.clientHeight||1));
+ const width=Math.min(ctx.measureText(label).width,2*half-24);
+ const left=Math.max(X-half+10,Math.min(X+half-10-width,x-width/2)),top=y<48?y+32:y-18;
  ctx.fillStyle='#08172aec';ctx.fillRect(left-6,top-19,width+12,26);
- ctx.fillStyle='#fff';ctx.fillText(label,left,top);
+ ctx.fillStyle='#fff';ctx.fillText(label,left,top,width);
 }
 }
 function loop(t){raf=0;if(previous)lon+=Math.min(t-previous,50)*.008;previous=t;draw(t);if(!paused&&visible&&!document.hidden)raf=requestAnimationFrame(loop)}
-function sync(){if(raf)cancelAnimationFrame(raf);raf=0;previous=0;toggle.textContent=paused?'Play rotation':'Pause rotation';if(!paused&&visible&&!document.hidden)raf=requestAnimationFrame(loop)}
-toggle.onclick=()=>{paused=!paused;sync()};select.onchange=()=>choose(+select.value,true);document.getElementById('globeWest').onclick=()=>{lon-=20;draw(0)};document.getElementById('globeEast').onclick=()=>{lon+=20;draw(0)};
-document.getElementById('globeNorth').onclick=()=>{tilt=Math.min(89.9,tilt+20);draw(0)};document.getElementById('globeSouth').onclick=()=>{tilt=Math.max(-89.9,tilt-20);draw(0)};cv.onpointerdown=e=>{drag=true;last=e.clientX;lastY=e.clientY;moved=0;paused=true;sync();cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(drag){let dx=e.clientX-last,dy=e.clientY-lastY;moved+=Math.hypot(dx,dy);lon-=dx*.5;tilt=Math.max(-89.9,Math.min(89.9,tilt+dy*.5));last=e.clientX;lastY=e.clientY;draw(0)}};cv.onpointerup=e=>{drag=false;if(moved<5){let b=cv.getBoundingClientRect(),scale=Math.max(b.width/900,b.height/470),x=450+(e.clientX-b.left-b.width/2)/scale,y=235+(e.clientY-b.top-b.height/2)/scale,p=pins.map(([a,b,i])=>[i,Math.hypot(x-a,y-b)]).filter(q=>q[1]<14).sort((a,b)=>a[1]-b[1]);if(p.length){const k=p.findIndex(q=>q[0]===selected);choose(p[(k+1)%p.length][0],false)}}};cv.onpointercancel=()=>drag=false;
+function sync(){if(raf)cancelAnimationFrame(raf);raf=0;previous=0;if(!paused&&visible&&!document.hidden)raf=requestAnimationFrame(loop)}
+select.onchange=()=>choose(+select.value,true);
+cv.onkeydown=e=>{
+ if(e.key===' '){e.preventDefault();paused=!paused;sync();return}
+ const step={ArrowLeft:[-15,0],ArrowRight:[15,0],ArrowUp:[0,15],ArrowDown:[0,-15]}[e.key];
+ if(!step)return;
+ e.preventDefault();paused=true;sync();
+ lon+=step[0];tilt=Math.max(-89.9,Math.min(89.9,tilt+step[1]));draw(0);
+};
+cv.onpointerdown=e=>{drag=true;last=e.clientX;lastY=e.clientY;moved=0;paused=true;sync();cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(drag){let dx=e.clientX-last,dy=e.clientY-lastY;moved+=Math.hypot(dx,dy);lon-=dx*.5;tilt=Math.max(-89.9,Math.min(89.9,tilt+dy*.5));last=e.clientX;lastY=e.clientY;draw(0)}};cv.onpointerup=e=>{drag=false;if(moved<5){let b=cv.getBoundingClientRect(),scale=Math.max(b.width/900,b.height/470),x=450+(e.clientX-b.left-b.width/2)/scale,y=235+(e.clientY-b.top-b.height/2)/scale,p=pins.map(([a,b,i])=>[i,Math.hypot(x-a,y-b)]).filter(q=>q[1]<14).sort((a,b)=>a[1]-b[1]);if(p.length){const k=p.findIndex(q=>q[0]===selected);choose(p[(k+1)%p.length][0],false)}}};cv.onpointercancel=()=>drag=false;
 document.addEventListener('visibilitychange',sync);if('IntersectionObserver'in window)new IntersectionObserver(es=>{visible=es[0].isIntersecting;sync()}).observe(cv);
 fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(t=>{land=t.arcs.map(a=>{let x=0,y=0;return a.map(p=>{x+=p[0];y+=p[1];return vector(y*t.transform.scale[1]+t.transform.translate[1],x*t.transform.scale[0]+t.transform.translate[0])})});draw(0)}).catch(()=>{});
 choose(0,false);sync();
