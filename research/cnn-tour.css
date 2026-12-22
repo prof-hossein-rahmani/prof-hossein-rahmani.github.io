@@ -1,0 +1,39 @@
+/* Only the CNN book dialog uses this player. */
+.cnn-film {
+  display:grid; grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);
+  grid-template-areas:"screen caption" "controls controls";
+  align-items:center; gap:18px 24px
+}
+.cnn-screen {
+  grid-area:screen; border-radius:12px; overflow:hidden;
+  background:radial-gradient(ellipse at 48% 30%,#183955,#0a1b2d 90%);
+  border:1px solid #29445d
+}
+.cnn-screen svg {display:block; width:100%; height:auto; font-family:inherit}
+.cnn-copy {grid-area:caption; align-self:start}
+.cnn-copy h3 {margin:19px 0 10px}
+.cnn-copy p {line-height:1.5; text-wrap:pretty}
+.cnn-copy select {text-overflow:ellipsis; padding-left:10px}
+.cnn-transport {
+  grid-area:controls; display:flex; align-items:center; gap:12px;
+  background:var(--wash); border:1px solid var(--line); border-radius:12px; padding:10px 14px
+}
+.cnn-transport .cnn-play {min-width:85px; background:var(--accent); color:var(--page); border-color:var(--accent)}
+.cnn-transport .cnn-play:hover {background:var(--ink); color:var(--page)}
+.cnn-transport .cnn-reset {min-width:42px; padding:7px}
+.cnn-reset svg {fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+.cnn-transport input[type=range] {accent-color:var(--accent); flex:1; width:0; min-width:32px; height:32px; margin:0; cursor:pointer}
+.cnn-clock {font-size:.86rem; font-weight:600; color:var(--ink); white-space:nowrap}
+@media(max-width:760px) {
+  .cnn-film {grid-template-columns:minmax(0,1fr); grid-template-areas:"screen" "controls" "caption"; gap:12px}
+  .cnn-copy h3 {margin-top:12px}
+  .cnn-transport {padding:6px; gap:7px}
+  .cnn-transport .cnn-play {min-width:66px; padding:7px}
+  .cnn-clock {font-size:.77rem}
+  .rn:has(.cnn-film) .rn-by {font-size:.83rem}
+}
+@media(max-width:385px) {
+  .cnn-transport {flex-wrap:wrap}
+  .cnn-transport input[type=range] {order:-1; flex-basis:100%}
+  .cnn-clock {margin-left:auto; margin-right:8px}
+}

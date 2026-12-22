@@ -7,6 +7,9 @@
   if (!window.HTMLDialogElement?.prototype.showModal ||
       new URLSearchParams(location.search).get('contributions') === 'classic') return;
 
+  // Set data-cnn="manual" to restore only the earlier book demo.
+  const animated = document.currentScript?.dataset.cnn === 'animation' &&
+    typeof window.createCNNBookTour === 'function';
   const button = (label, action) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -65,6 +68,7 @@
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
     });
     const parts = [...dialog.querySelectorAll('.rx-part')];
+    let onPage;
     const tabs = pages.map((name, index) => {
       parts[index].id = 'rx-' + id + '-' + index;
       const b = button(name, () => {
@@ -73,6 +77,7 @@
           parts[i].hidden = i !== index;
         });
         dialog.scrollTop = 0;
+        if (dialog.open) onPage?.(index === 0);
       });
       b.setAttribute('aria-controls', parts[index].id);
       return b;
@@ -81,18 +86,19 @@
     const footer = find('.rn-links');
     resources(title.href).forEach(([label, url]) => footer.append(link(label, url)));
     const icons = [
-      'm12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5',
+      id === 'cnn' && animated ? 'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM10 8l6 4-6 4Z' : 'm12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5',
       id === 'cnn' ? 'M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14' : 'M3 3v18h18M8 16v-5m5 5V5m5 11V8'
     ];
     let ready = false;
     actions.forEach((name, i) => {
       const b = button(name, () => {
         if (!ready) {
-          build(parts[0], parts[1], img.src);
+          onPage = build(parts[0], parts[1], img.src);
           ready = true;
         }
         tabs[i].click();
         dialog.showModal();
+        onPage?.(i === 0);
         dialog.scrollTop = 0;
       });
       b.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + icons[i] + '"/></svg>');
@@ -107,7 +113,7 @@
 
   // A new teaching example for Chapter 4. Unit stride, valid, zero bias,
   // CNN cross-correlation convention (no kernel reversal).
-  function book(lab, chapters, cover) {
+  function manualConvolution(lab) {
     lab.innerHTML = `
       <div class="rn-stages" role="group" aria-label="Choose a filter"></div>
       <p class="rx-note">Select a number in the output to see which nine pixels produced it. Try the same position with a different filter.</p>
@@ -169,6 +175,9 @@
     }
     choices(lab.querySelector('.rn-stages'), filters.map(f=>f[0]), 0, i => { filter = i; draw(); });
 
+  }
+
+  function book(lab, chapters, cover) {
     // Chapter numbers and pages follow the Springer edition.
     const topics = [
       ['1–9','Introduction','What can a computer learn from an image? Start with the problems that connect computer vision and machine learning.'],
@@ -198,6 +207,8 @@
     select.onchange = chapter;
     select.selectedIndex = 3;
     chapter();
+    if (animated) return window.createCNNBookTour(lab, topics);
+    manualConvolution(lab);
   }
 
   // The project figures stay intact. The viewBox selects a published panel.
@@ -364,7 +375,8 @@
   install({
     id:'cnn', number:3, alt:'Cover of A Guide to Convolutional Neural Networks for Computer Vision',
     venue:'Book · 2018', authors:'Salman Khan, Hossein Rahmani, Syed Afaq Ali Shah and Mohammed Bennamoun',
-    actions:['Try convolution','Browse chapters'], pages:['Convolution','Chapters'],
+    actions:[animated ? 'Watch animation' : 'Try convolution','Browse chapters'],
+    pages:[animated ? 'Animation' : 'Convolution','Chapters'],
     resources:url => [['Book on Springer',url],['Original edition','https://doi.org/10.2200/S00822ED1V01Y201712COV015']],
     build:book
   });
