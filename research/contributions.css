@@ -1,0 +1,83 @@
+/* The four explorers share the typography, controls and dialog in novel-viewpoints.css. */
+.rx label {display:block; color:var(--ink); font-weight:600; font-size:.93rem}
+.rx select {display:block; width:100%; min-height:44px; font-weight:400; margin-top:5px; font-size:1rem}
+.rx label + label {margin-top:12px}
+.rx .rx-caption {margin-top:14px; font-size:.86rem; color:var(--dim)}
+.rx .rx-note {margin:12px 0}
+.rx .rx-math, .rx-poses {
+  display:grid; align-items:center; grid-template-columns:1fr .72fr 1fr;
+  gap:clamp(10px,3vw,38px); text-align:center
+}
+.rx-math h3, .rx-poses h3 {font-size:.96rem}
+.rx-input, .rx-kernel, .rx-output {
+  display:grid; width:100%; max-width:238px; margin:auto;
+  grid-template-columns:repeat(7,minmax(0,1fr)); gap:2px
+}
+.rx-math span, .rx-output button {
+  display:grid; place-items:center; font-weight:600; font-size:.91rem;
+  aspect-ratio:1; border-radius:4px; padding:0; min-width:0; min-height:0
+}
+.rx-input span {font-size:.8rem}
+.rx-dark {background:#1c354c; color:#cedae4}
+.rx-bright {background:#f0f5fb; color:#193248; border:1px solid #ccd9e4}
+.rx-active {outline:2px solid #e59026; outline-offset:-1px; border-radius:0!important}
+.rx-kernel {max-width:155px; grid-template-columns:repeat(3,minmax(0,1fr))}
+.rx-kernel span {background:var(--wash); border:1px solid var(--line); color:var(--ink); font-size:1rem}
+.rx-output {grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px}
+.rx-output button {font-size:clamp(.73rem,1.75vw,.92rem)}
+.rx-output button[data-sign="1"]:not([aria-pressed=true]) {background:var(--tint)}
+.rx-output button[data-sign="-1"]:not([aria-pressed=true]) {background:var(--line)}
+.rx-output button:is(:hover,:focus-visible) {outline:2px solid var(--accent); outline-offset:0}
+.rx-sum, .rx-step {background:var(--wash); padding:13px 18px; border-radius:10px; margin-top:16px}
+.rx-sum b {color:var(--ink)}
+.rx-sum p {margin-top:4px}
+.rx-book, .rx-two {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);
+  gap:clamp(18px,4vw,45px); align-items:center
+}
+.rx-book img {display:block; max-width:100%; width:210px; margin:auto; border-radius:6px; box-shadow:0 6px 22px #10264221}
+.rx-book h3 {margin-top:24px}
+.rx-chart .rn-bars {padding:clamp(16px,3vw,30px)}
+.rx-chart h3 {margin-bottom:24px}
+.rx-chart .rn-track {height:12px; margin:7px 0 20px}
+.rx-chart .rn-stat {flex-wrap:wrap; gap:6px}
+.rx-settings p {margin-top:18px}
+.rx-sign {display:grid; place-items:center; min-height:275px; background:white; border:1px solid var(--line); border-radius:10px; padding:8px}
+.rx-sign svg, .rx-poses svg {display:block; width:100%; height:auto; overflow:hidden}
+.rx-sign[data-stage="2"] svg {max-width:416px}
+.rx-sign[data-stage="3"] svg {max-width:247px}
+.rx-poses {gap:14px; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:12px}
+.rx-poses > div > div {border-radius:8px; border:1px solid var(--line); background:white; overflow:hidden}
+.rx-poses h3 {margin-top:0}
+.rx-poses svg {margin:auto; max-width:245px}
+.rx-step {font-size:.96rem; line-height:1.55}
+.rx-poses p,.rx-sign p {color:#122538}
+@media(min-width:701px) and (max-width:1010px) {
+  #featured .rn-launch svg {display:none}
+  #featured .rn-launch button {font-size:.82rem; padding:8px 3px}
+}
+@media(max-width:760px) {
+  .rx .rx-two {grid-template-columns:minmax(0,1fr); gap:15px}
+  .rx-chart h3 {margin-bottom:12px}
+  .rx-chart .rn-track {height:9px; margin:5px 0 12px}
+  .rx-sign {min-height:145px}
+  .rx-book {grid-template-columns:minmax(0,1fr)}
+  .rx-book img {width:116px}
+  .rx-book h3 {margin-top:14px}
+  .rx-poses {gap:7px}
+  .rx-poses h3,.rx-math h3 {font-size:.85rem}
+  .rx .rx-math {gap:14px; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+  .rx-math > div:last-child {grid-column:1/-1}
+  .rx-output button {font-size:.85rem}
+  .rx .rx-math h3 {margin:0 0 6px}
+  .rx .rx-note,.rx-step,.rx-sum p {font-size:.9rem}
+  .rx-sum,.rx-step {padding:12px}
+  .rx .rn-stages button:only-child,.rx .rn-stages button:nth-child(3):last-child {grid-column:1/-1}
+}
+@media(max-width:540px) {
+  .rx-poses {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rx-poses > div:first-child {grid-column:1/-1; display:flex; gap:15px; align-items:center; justify-content:center}
+  .rx-poses > div:first-child > div {width:103px}
+  .rx-input span {font-size:.68rem}
+  .rx .rn-modes {gap:12px}
+}
