@@ -247,11 +247,11 @@
     const steps = [
       ['Overview','0 0 1000 455','How does a language model read signs?',
        'The top row follows a video through SignLLM. During training, shown below it, the model learns a vocabulary of visual patterns without a manual gloss for every sign.'],
-      ['Visual tokens','41 0 437 195','From video to discrete units',
-       'The visual encoder represents short clips as vectors. VQ-Sign matches each vector to a learned entry in a codebook. Each green symbol represents one of these entries.'],
-      ['Grouping','483 0 320 195','Combining short patterns',
+      ['Visual tokens','41 22 440 173','From video to discrete units',
+       'The visual encoder represents short clips as vectors. VQ-Sign matches each vector to a learned entry in a codebook. Each symbol in the green box represents one of these entries.'],
+      ['Grouping','484 22 306 173','Combining short patterns',
        'The second codebook groups frequent sequences into larger units. In this example the first three symbols form one group. These groups need not correspond to individual German words.'],
-      ['Translation','807 0 193 195','From groups to German',
+      ['Translation','818 0 177 196','From groups to German',
        'A projection maps these units into the input space of a frozen language model. The German output means “The weather will brighten up in the afternoon.”']
     ];
     method.innerHTML = `<div class="rn-stages" role="group" aria-label="SignLLM stages"></div>
@@ -313,7 +313,7 @@
         <div><h3>MixSTE</h3><div></div></div>
       </div>
       <div class="rx-step" aria-live="polite"></div>
-      <p class="rx-caption">Figure 3 · Red shows the reference pose. Blue shows DiffPose estimates and teal shows MixSTE. The orange circles mark the occluded arm.</p>`;
+      <p class="rx-caption">Figure 3 · Red shows the reference pose. Blue shows DiffPose estimates and teal shows MixSTE. The orange circles highlight the partly hidden arm.</p>`;
     const [frame,estimate,reference] = method.querySelectorAll('.rx-poses > div > div');
     const plot = (node, box, alt) => panel(node, 'figures/diffpose-steps.png', 1666, 350, box, alt);
     plot(frame,'1374 54 280 280','A seated person viewed from behind, with one arm partly hidden');
@@ -371,7 +371,7 @@
   install({
     id:'signllm', number:4, alt:'SignLLM training and inference, from signing video clips to a German sentence',
     venue:'CVPR · 2024', authors:'Jia Gong, Lin Geng Foo, Yixuan He, Hossein Rahmani and Jun Liu',
-    actions:['Explore translation','Compare scores'], pages:['Translation','Results'],
+    actions:['Explore translation','Compare scores'], pages:['Method','Results'],
     resources:url => [['Paper (PDF)',url],['Tables 1 & 2',url+'#page=7'],
       ['Supplement (PDF)','https://openaccess.thecvf.com/content/CVPR2024/supplemental/Gong_LLMs_are_Good_CVPR_2024_supplemental.pdf']],
     build:sign
