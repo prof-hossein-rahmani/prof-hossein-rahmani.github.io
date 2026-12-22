@@ -396,4 +396,5 @@
       ['Code','https://github.com/GONGJIA0208/Diffpose'],['Video code','https://github.com/GONGJIA0208/Diffpose_video']],
     build:pose
   });
+  window.installResearchShowcase?.({install, button, choices});
 })();

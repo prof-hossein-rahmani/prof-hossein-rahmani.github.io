@@ -1,0 +1,71 @@
+/* Additional explorers share the existing research dialog styles. */
+.sc-pair,.sc-columns,.sc-sensor {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px 24px; margin:15px 0; align-items:center
+}
+.sc-columns {align-items:start}
+.sc-columns p,.sc-sensor p {margin:5px 0 12px}
+.sc-sensor {row-gap:2px}
+.sc-sample {
+  display:block; width:100%; height:clamp(104px,18vw,156px);
+  object-fit:contain; border-radius:10px; background:white; margin:10px 0
+}
+.sc-sensor .sc-sample {grid-row:1/6; height:235px}
+.sc-pair canvas,.sc-wipe svg,.sc-views svg {
+  display:block; width:100%; height:auto; overflow:hidden
+}
+.sc-pair canvas {background:#f4f8fc; border-radius:12px; margin-bottom:10px}
+.sc-pair input,.sc-transport input {accent-color:var(--accent); cursor:pointer; height:36px; margin:0}
+.sc-pair input {display:block}
+.sc-wipe {
+  position:relative; aspect-ratio:1; border-radius:10px; overflow:hidden;
+  --split:50%; background:var(--wash)
+}
+.sc-wipe svg {position:absolute; inset:0}
+.sc-wipe svg + svg {clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.sc-wipe::after {
+  content:''; position:absolute; inset:0 auto 0 var(--split);
+  width:2px; background:white; box-shadow:0 0 6px #102642
+}
+.sc-labels,.sc-transport,.sc-controls,.sc-videos {display:flex; gap:12px; align-items:center}
+.sc-labels {justify-content:space-between; margin-top:6px; font-size:.87rem}
+.sc-controls label:first-child {flex:2 1 0; min-width:0}
+.sc-controls label + label {flex:1 1 0; min-width:0; margin-top:0}
+.sc-controls select,.sc-columns select {min-width:0; text-overflow:ellipsis}
+.sc-videos {margin:8px auto 12px; text-align:center; justify-content:center}
+.sc-videos > div {flex:1; min-width:0; max-width:510px}
+.sc-videos video {width:100%; display:block; aspect-ratio:8/5; border-radius:9px; background:#102642}
+.sc-transport {margin:0 auto 8px; max-width:730px; white-space:nowrap}
+.sc-transport button {min-width:75px}
+.sc-transport input {flex:1}
+.sc-transport output {min-width:5em; text-align:right}
+.sc-transport button:disabled {opacity:.5}
+.sc-report {padding:2px 18px; margin:16px 0; border-radius:10px; background:var(--wash)}
+.sc-metric {margin:14px 0; font-size:.93rem}
+.sc-metric b {color:var(--ink); white-space:nowrap}
+.sc-metric div {height:10px; background:var(--line); margin-top:6px; border-radius:6px}
+.sc-metric div div {background:var(--accent)}
+.sc-metric + .sc-metric div div {background:#5686be}
+.sc-views {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); text-align:center;
+  background:white; color:#102642; font-size:.87rem; font-weight:600;
+  max-width:510px; margin:12px auto; border-radius:10px; padding:8px
+}
+.sc-views svg {max-height:210px}
+.sc-hist {display:flex; gap:3px; align-items:end; height:95px; margin:12px 0 4px}
+.sc-hist span {flex:1; background:var(--accent); min-height:3px; border-radius:3px 3px 0 0}
+.sc-hist + b {font-size:.88rem}
+@media(max-width:640px){
+  .sc-pair,.sc-sensor {grid-template-columns:minmax(0,1fr)}
+  .sc-pair > div:first-child {width:100%; max-width:300px; margin:auto}
+  .sc-sensor .sc-sample {height:155px; grid-row:auto}
+  .sc-columns {gap:12px}
+  .sc-columns p {font-size:.87rem}
+  .sc-columns select {padding-left:6px; padding-right:23px; background-position:right 4px center}
+  .sc-controls {display:block}
+  .sc-controls label + label {margin-top:8px}
+  .sc-videos {gap:6px}
+  .sc-videos h3 {font-size:1rem}
+  .sc-transport {flex-wrap:wrap; justify-content:space-between; gap:4px}
+  .sc-transport input {flex-basis:100%; order:-1}
+}
