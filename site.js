@@ -123,20 +123,21 @@ function renderPublicationList(container,records,groupYears=true){
 function render(reset=true){
  if(reset)limit=6;
  const words=q.value.toLowerCase().trim().split(/\s+/).map(clean);
- filtered=publications.filter(p=>{const field=clean([p.title,p.authors,p.year,p.venue,distinction(p),resourceSearchText(p),journals[p.venue]||conferences[p.venue],...p.topics].join(' '));return (!topic||p.topics.includes(topic)||themeTopics[topic]?.some(t=>p.topics.includes(t)))&&(!y.value||p.year===+y.value)&&(!v.value||p.venue===v.value)&&words.every(w=>field.includes(w))});
+ filtered=publications.filter(p=>{const field=clean([p.title,p.authors,p.year,p.venue,distinction(p),resourceSearchText(p),journals[p.venue]||conferences[p.venue],...p.topics].join(' '));return (!window.researchGraphFilter||window.researchGraphFilter.has(p.id))&&(!topic||p.topics.includes(topic)||themeTopics[topic]?.some(t=>p.topics.includes(t)))&&(!y.value||p.year===+y.value)&&(!v.value||p.venue===v.value)&&words.every(w=>field.includes(w))});
  if(sort.value==='older')filtered.sort((a,b)=>a.year-b.year);if(sort.value==='alpha')filtered.sort((a,b)=>a.title.localeCompare(b.title));
  for(const a of $('topics').children)a.setAttribute('aria-pressed',a.dataset.topic===topic);
- const n=filtered.length;$('count').textContent='Showing '+Math.min(n,limit)+' of '+n+(n===1?' publication':' publications');$('reset').hidden=!(q.value||topic||y.value||v.value||sort.value!=='recent');$('export').hidden=!n;
+ const n=filtered.length;$('count').textContent='Showing '+Math.min(n,limit)+' of '+n+(n===1?' publication':' publications');$('reset').hidden=!(window.researchGraphFilter||q.value||topic||y.value||v.value||sort.value!=='recent');$('export').hidden=!n;
  renderPublicationList($('results'),filtered.slice(0,limit),sort.value!=='alpha');
  if(!n)$('results').innerHTML='<p>No papers match these filters. Try a different title, year or author.</p>';
  $('more').hidden=n<=limit;
 }
 for(const t of ['',...Object.keys(themeTopics)]){const b=document.createElement('button');b.textContent=t||'All topics';b.dataset.topic=t;b.onclick=()=>{topic=t;render()};$('topics').append(b)}
 for(const el of [q,y,v,sort])el.oninput=()=>render();
-function reset(t='',word=''){topic=t;q.value=word;y.value=v.value='';sort.value='recent';render()}
+function reset(t='',word=''){window.researchGraphFilter=null;topic=t;q.value=word;y.value=v.value='';sort.value='recent';render()}
 function jump(t,word){if(location.pathname!='/publications/'){location.href='/publications/?topic='+encodeURIComponent(t||'')+'&q='+encodeURIComponent(word||'');return}reset(t,word);$('publications').scrollIntoView()}
 $('reset').onclick=()=>reset();$('more').onclick=()=>{const old=limit;limit+=8;render(false);$('results').querySelectorAll('article')[old]?.querySelector('a').focus({preventScroll:true})};
 $('export').onclick=()=>save(filtered.map(bib).join('\n\n'),'rahmani-publications');
+window.addEventListener('research-graph-filter',()=>{topic='';q.value=y.value=v.value='';render()});
 render();
 for(const [i,label] of [['shield','Trustworthy, Privacy-Preserving and Secure AI'],['stars','Generative AI and Multimodal Foundation Models'],['cube','Human Action Understanding and 3D Perception']]){
  const b=document.createElement('button');b.innerHTML='<span>'+icon(i)+'</span>'+label;b.title='Show related papers';b.onclick=()=>jump(label);$('areas')?.append(b)
