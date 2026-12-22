@@ -124,10 +124,10 @@ const graphSubtopics={'Privacy':[14,19,110,117],'Security':[6,8,39,47,80,110],'S
 function render(reset=true){
  if(reset)limit=6;
  const words=q.value.toLowerCase().trim().split(/\s+/).map(clean);
- filtered=publications.filter(p=>{const field=clean([p.title,p.authors,p.year,p.venue,distinction(p),resourceSearchText(p),journals[p.venue]||conferences[p.venue],...p.topics,...Object.keys(graphSubtopics).filter(t=>graphSubtopics[t].includes(p.id))].join(' '));return (!topic||p.topics.includes(topic)||themeTopics[topic]?.some(t=>p.topics.includes(t)))&&(!y.value||p.year===+y.value)&&(!v.value||p.venue===v.value)&&words.every(w=>field.includes(w))});
+ filtered=publications.filter(p=>{const field=clean([p.title,p.authors,p.year,p.venue,distinction(p),resourceSearchText(p),journals[p.venue]||conferences[p.venue],...p.topics,...Object.keys(graphSubtopics).filter(t=>graphSubtopics[t].includes(p.id))].join(' '));return (!window.researchGraphThroughYear||p.year<=window.researchGraphThroughYear)&&(!topic||p.topics.includes(topic)||themeTopics[topic]?.some(t=>p.topics.includes(t)))&&(!y.value||p.year===+y.value)&&(!v.value||p.venue===v.value)&&words.every(w=>field.includes(w))});
  if(sort.value==='older')filtered.sort((a,b)=>a.year-b.year);if(sort.value==='alpha')filtered.sort((a,b)=>a.title.localeCompare(b.title));
  for(const a of $('topics').children)a.setAttribute('aria-pressed',a.dataset.topic===topic);
- window.researchGraphRecords=filtered.slice();if(window.researchGraphFilter)filtered=filtered.filter(p=>window.researchGraphFilter.has(p.id));window.dispatchEvent(new Event('publication-results-changed'));const n=filtered.length;$('count').textContent='Showing '+Math.min(n,limit)+' of '+n+(n===1?' publication':' publications');$('reset').hidden=!(window.researchGraphFilter||q.value||topic||y.value||v.value||sort.value!=='recent');$('export').hidden=!n;
+ window.researchGraphRecords=filtered.slice();if(window.researchGraphFilter)filtered=filtered.filter(p=>window.researchGraphFilter.has(p.id));window.dispatchEvent(new Event('publication-results-changed'));const n=filtered.length;$('count').textContent='Showing '+Math.min(n,limit)+' of '+n+(n===1?' publication':' publications');$('reset').hidden=!(window.researchGraphThroughYear||window.researchGraphFilter||q.value||topic||y.value||v.value||sort.value!=='recent');$('export').hidden=!n;
  renderPublicationList($('results'),filtered.slice(0,limit),sort.value!=='alpha');
  if(!n)$('results').innerHTML='<p>No papers match these filters. Try a different title, year or author.</p>';
  $('more').hidden=n<=limit;
@@ -135,7 +135,7 @@ function render(reset=true){
 for(const t of ['',...Object.keys(themeTopics)]){const b=document.createElement('button');b.textContent=t||'All topics';b.dataset.topic=t;b.onclick=()=>{window.researchGraphFilter=null;topic=t;render()};$('topics').append(b)}
 if(location.pathname==='/publications/'){const sub=document.createElement('select');sub.setAttribute('aria-label','Trustworthy AI subtopic');sub.add(new Option('All subtopics',''));Object.keys(graphSubtopics).forEach(t=>sub.add(new Option(t,t)));document.getElementById('year').before(sub);sub.onchange=()=>{window.researchGraphFilter=sub.value?new Set(graphSubtopics[sub.value]):null;render()};document.getElementById('reset').addEventListener('click',()=>{sub.value=''})}
 for(const el of [q,y,v,sort])el.oninput=()=>{if(el!==sort)window.researchGraphFilter=null;render()};
-function reset(t='',word=''){window.researchGraphFilter=null;topic=t;q.value=word;y.value=v.value='';sort.value='recent';render()}
+function reset(t='',word=''){window.researchGraphThroughYear=null;window.dispatchEvent(new Event('publication-clear-filters'));window.researchGraphFilter=null;topic=t;q.value=word;y.value=v.value='';sort.value='recent';render()}
 function jump(t,word){if(location.pathname!='/publications/'){location.href='/publications/?topic='+encodeURIComponent(t||'')+'&q='+encodeURIComponent(word||'');return}reset(t,word);$('publications').scrollIntoView()}
 $('reset').onclick=()=>reset();$('more').onclick=()=>{const old=limit;limit+=8;render(false);$('results').querySelectorAll('article')[old]?.querySelector('a').focus({preventScroll:true})};
 $('export').onclick=()=>save(filtered.map(bib).join('\n\n'),'rahmani-publications');
