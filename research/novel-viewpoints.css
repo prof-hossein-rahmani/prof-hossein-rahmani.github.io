@@ -1,0 +1,93 @@
+/* Scoped to the R-NKTM card and its native dialog. */
+#featured .rn-card .featured-figure {height:168px}
+.rn-launch {
+  order:2; display:flex; gap:8px; margin-top:10px; flex-wrap:wrap
+}
+.rn-launch button, .rn button {
+  justify-content:center; font-size:.9rem; line-height:1.25; font-weight:600;
+  padding:8px 12px; min-height:42px; border:1px solid var(--line);
+  background:var(--page); border-radius:8px; color:var(--ink)
+}
+.rn-launch button {flex:1 1 auto; color:var(--accent); gap:7px; padding:8px}
+.rn-launch svg {fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round; stroke-linecap:round}
+.rn-launch button:hover, .rn button:hover {border-color:var(--accent); background:var(--tint)}
+.rn button[aria-pressed=true] {background:var(--accent); color:var(--page); border-color:var(--accent)}
+body:has(dialog.rn[open]) {overflow:hidden}
+dialog.rn {
+  width:min(96vw,970px); max-width:96vw; max-height:94vh; max-height:94dvh;
+  margin:auto; padding:0 30px 24px; overscroll-behavior:contain; color:var(--body);
+  box-shadow:0 24px 80px #00162640; font-variant-numeric:tabular-nums
+}
+dialog.rn::backdrop {background:#081c30ab}
+.rn-top, .rn-stat, .rn-links, .rn-modes, .rn-stages {display:flex; align-items:center}
+.rn-top {
+  justify-content:space-between; padding:15px 0 8px; position:sticky; top:0;
+  background:var(--page); z-index:1
+}
+.rn strong {color:var(--accent); font-size:.8rem; letter-spacing:.062em; text-transform:uppercase}
+.rn .rn-close {font-size:1.6rem; line-height:1; min-width:42px; padding:0; border-radius:50%}
+.rn h2 {font-size:clamp(1.5rem,3vw,2rem); max-width:46ch; text-wrap:balance}
+.rn h3 {margin:8px 0 12px; font-size:1.24rem; line-height:1.3; text-wrap:balance}
+.rn p {font-size:.97rem; line-height:1.55}
+.rn .rn-by {margin:9px 0 15px; color:var(--dim); font-size:.92rem}
+.rn-modes {border-bottom:1px solid var(--line); margin-bottom:18px; gap:20px}
+.rn .rn-modes button, .rn .rn-modes button[aria-pressed=true] {
+  padding:8px 4px; background:none; border:0; border-bottom:3px solid transparent;
+  border-radius:0; font-size:1rem; color:var(--dim)
+}
+.rn .rn-modes button[aria-pressed=true], .rn .rn-modes button:hover {
+  color:var(--accent); border-color:var(--accent)
+}
+.rn-stages {gap:6px; flex-wrap:wrap}
+.rn-grid {
+  margin-top:16px; display:grid; align-items:center;
+  grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); gap:24px
+}
+.rn-visual {
+  display:grid; place-items:center; min-height:265px; border-radius:10px;
+  background:white; border:1px solid var(--line); overflow:hidden; color:#102642
+}
+.rn-visual svg {width:100%; height:auto; overflow:hidden}
+.rn-visual svg[viewBox="660 41 303 195"] {max-width:430px}
+.rn-links {
+  gap:8px 22px; flex-wrap:wrap; margin-top:22px; padding-top:15px;
+  border-top:1px solid var(--line); font-size:.89rem; font-weight:600; color:var(--accent)
+}
+.rn-links a:hover {text-decoration:underline}
+.rn table {
+  table-layout:fixed; width:100%; text-align:center; font-size:.9rem;
+  border-spacing:5px; color:var(--dim)
+}
+.rn caption {color:var(--ink); font-weight:600; text-align:left; padding:0 0 5px 5px}
+.rn td, .rn th {padding:0}
+.rn td button {width:100%; background:var(--tint); border-color:transparent; padding:0}
+.rn-bars {padding:20px; border-radius:10px; background:var(--wash)}
+.rn-stat {justify-content:space-between; font-weight:600; color:var(--ink); font-size:.92rem}
+.rn-track {height:9px; background:var(--line); border-radius:8px; margin:5px 0 16px}
+.rn-track span {display:block; height:100%; background:var(--accent); border-radius:inherit}
+.rn-track:last-of-type span {background:var(--dim)}
+.rn-mean {margin-top:14px}
+@media(max-width:900px) {
+  .rn-launch svg {display:none}
+  .rn-launch button {font-size:.82rem; padding:7px 4px}
+}
+@media(max-width:760px) {
+  dialog.rn {padding:0 16px 18px}
+  .rn-grid {grid-template-columns:1fr; gap:14px}
+  .rn-visual {min-height:150px}
+  .rn-visual svg {max-height:none}
+  .rn-visual svg[viewBox="660 41 303 195"] {max-width:315px}
+  .rn-stages {display:grid; grid-template-columns:1fr 1fr}
+  .rn-stages button {padding:6px 2px; font-size:.86rem}
+  .rn table {font-size:.81rem; border-spacing:3px}
+  .rn td button {font-size:.85rem}
+  .rn-bars {padding:14px}
+  .rn-top {padding:8px 0}
+  .rn .rn-by {margin-bottom:6px}
+  .rn-links {gap:10px 14px}
+  .rn h3 {font-size:1.08rem; margin:4px 0 8px}
+}
+@media print {
+  .rn-launch {display:none}
+  #featured .rn-card .featured-figure {height:220px}
+}
