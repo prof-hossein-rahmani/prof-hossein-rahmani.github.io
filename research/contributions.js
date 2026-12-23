@@ -254,32 +254,54 @@
   }
 
   function sign(method, scores, figure) {
-    // Figure 1, inference path. Visual units need not correspond to words.
-    const steps = [
-      ['Overview','0 0 1000 455','How does a language model read signs?',
-       'The top row follows a video through SignLLM. During training, shown below it, the model learns a vocabulary of visual patterns without a manual gloss for every sign.'],
-      ['Visual tokens','41 22 440 173','From video to discrete units',
-       'The visual encoder represents short clips as vectors. VQ-Sign matches each vector to a learned entry in a codebook. Each symbol in the green box represents one of these entries.'],
-      ['Grouping','484 22 306 173','Combining short patterns',
-       'The second codebook groups frequent sequences into larger units. In this example the first three symbols form one group. These groups need not correspond to individual German words.'],
-      ['Translation','818 0 177 196','From groups to German',
-       'A projection maps these units into the input space of a frozen language model. The German output means “The weather will brighten up in the afternoon.”']
-    ];
-    method.innerHTML = `<div class="rn-stages" role="group" aria-label="SignLLM stages"></div>
-      <div class="rn-grid">
-        <div class="rx-sign"></div>
-        <div aria-live="polite"><strong>SignLLM · Figure 1</strong><h3></h3><p></p></div>
-      </div>`;
-    const view = method.querySelector('.rx-sign');
-    const update = panel(view, figure, 1000, 455, steps[0][1], steps[0][2]);
-    choices(method.querySelector('.rn-stages'), steps.map(s=>s[0]), 0, i => {
-      const [,box,title,description] = steps[i];
-      view.dataset.stage = i;
-      update(box, ['SignLLM training and translation diagram','Three signing frames and the resulting token sequence',
-        'Six sign tokens grouped into three units','German output: am nachmittag wird es dann freundlicher'][i]);
-      method.querySelector('h3').textContent = title;
-      method.querySelector('p').textContent = description;
-    });
+    // Animated inference walkthrough using the paper's published frame strip.
+    method.innerHTML = `<div style="background:#101d32;color:#fff;border-radius:14px;padding:18px;text-align:center">
+      <canvas width="960" height="440" style="width:100%;height:auto;display:block" aria-label="Animated SignLLM inference pipeline"></canvas>
+      <div style="display:flex;justify-content:center;gap:12px;margin:10px"><button type="button" class="sl-play">Pause</button><button type="button" class="sl-replay">Replay</button></div>
+      <small>Illustrative animation using published signing frames; not continuous source footage or live model inference.</small></div>`;
+    const canvas=method.querySelector('canvas'), ctx=canvas.getContext('2d'), img=new Image();
+    img.src=figure;
+    let t=0,last=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const play=method.querySelector('.sl-play');
+    play.textContent=playing?'Pause':'Play';
+    play.onclick=()=>{playing=!playing;play.textContent=playing?'Pause':'Play';};
+    method.querySelector('.sl-replay').onclick=()=>{t=0;playing=true;play.textContent='Pause';};
+    const stages=['Signing video','Visual encoder','VQ-Sign tokens','Grouped visual units','LLM projection','Text translation'];
+    const words='am nachmittag wird es dann freundlicher'.split(' ');
+    function label(str,x,y,size=22,color='#fff'){ctx.fillStyle=color;ctx.font=size+'px system-ui';ctx.textAlign='center';ctx.fillText(str,x,y);}
+    function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,10);ctx.fill();}
+    function draw(now){
+      if(!canvas.isConnected)return;
+      const visible=canvas.getClientRects().length>0;
+      if(playing&&visible&&last)t=(t+Math.min(now-last,80)/1000)%20;
+      last=now;
+      const stage=Math.min(5,Math.floor(t/3.2)), p=(t-stage*3.2)/3.2;
+      ctx.fillStyle='#101d32';ctx.fillRect(0,0,960,440);
+      label('SignLLM  ·  From signing to language',480,38,25);
+      stages.forEach((name,i)=>{const x=10+i*158;rect(x,60,150,48,i===stage?'#087e91':i<stage?'#29465e':'#1d2d44');label(name,x+75,90,15);});
+      if(stage===0){
+        if(img.complete&&img.naturalWidth){const k=Math.floor(t*2)%3;const sx=41+k*55;ctx.drawImage(img,sx*img.naturalWidth/1000,22*img.naturalHeight/455,55*img.naturalWidth/1000,173*img.naturalHeight/455,405,130,150,240);}
+        label('Published input frames · illustrative playback',480,395,18,'#a8c7d9');
+      }else if(stage===1){
+        for(let i=0;i<7;i++)for(let j=0;j<9;j++){rect(280+i*58,145+j*23,46,17,'hsl('+ (185+35*Math.sin(i+j+t*3))+',55%,'+(35+20*Math.sin(i*2+j+t*4))+'%)');}
+        label('Continuous spatiotemporal feature vectors',480,395,20);
+      }else if(stage===2||stage===3){
+        const tokens=['A','C','B','D','A','E'];
+        tokens.forEach((v,i)=>{const x=185+i*100;rect(x,180,76,76,stage===3?['#157d8b','#157d8b','#157d8b','#9364bd','#9364bd','#c08a42'][i]:'#157d8b');label(v,x+38,228,32);});
+        if(stage===3){label('Unit 1',323,300);label('Unit 2',573,300);label('Unit 3',723,300);}
+        label(stage===2?'Discrete learned codes (not alphabet letters)':'Frequent code sequences form larger visual units',480,395,20);
+      }else if(stage===4){
+        for(let i=0;i<3;i++){rect(180,145+i*72,130,52,['#157d8b','#9364bd','#c08a42'][i]);label('Unit '+(i+1),245,178+i*72);}
+        label('→',380,245,45);rect(430,155,350,180,'#29465e');label('Projection → frozen LLM',605,215,24);label('Language-model embeddings',605,270,20);
+      }else{
+        label('Generated German translation',480,170,23,'#a8c7d9');
+        label(words.slice(0,Math.min(words.length,1+Math.floor(p*8))).join(' '),480,245,30);
+        if(p>.65)label('The weather will brighten up in the afternoon.',480,320,23,'#a8c7d9');
+      }
+      rect(20,420,920,5,'#29465e');rect(20,420,920*t/20,5,'#30c8c5');
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
 
     // Tables 1 and 2. Rows per split: SignLLM then GFSLT-VLP.
     const benchmarks = [
