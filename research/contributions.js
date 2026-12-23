@@ -109,6 +109,14 @@
     img.alt = alt;
     card.classList.add('rn-card');
     card.append(launcher);
+    if (id === 'signllm') {
+      const inline = document.createElement('div');
+      inline.style.cssText = 'width:100%;margin:8px 0';
+      img.insertAdjacentElement('afterend', inline);
+      signAnimation(inline, img.src);
+      img.hidden = true;
+      img.style.display = 'none';
+    }
   }
 
   // A new teaching example for Chapter 4. Unit stride, valid, zero bias,
@@ -253,7 +261,7 @@
     };
   }
 
-  function sign(method, scores, figure) {
+  function signAnimation(method, figure) {
     // Animated inference walkthrough using the paper's published frame strip.
     method.innerHTML = `<div style="background:#101d32;color:#fff;border-radius:14px;padding:18px;text-align:center">
       <canvas width="960" height="440" style="width:100%;height:auto;display:block" aria-label="Animated SignLLM inference pipeline"></canvas>
@@ -302,6 +310,11 @@
       requestAnimationFrame(draw);
     }
     requestAnimationFrame(draw);
+
+  }
+
+  function sign(method, scores, figure) {
+    signAnimation(method, figure);
 
     // Tables 1 and 2. Rows per split: SignLLM then GFSLT-VLP.
     const benchmarks = [
