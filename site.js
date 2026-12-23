@@ -1,17 +1,4 @@
 
-// Global visitor map: exclude application pages from third-party tracking.
-(function(){
-  if (/^\/join(?:\/|$)/i.test(location.pathname) || document.getElementById('global-visitor-map')) return;
-  const footer=document.querySelector('footer .wrap');
-  if(!footer)return;
-  const section=document.createElement('section');
-  section.id='global-visitor-map';
-  section.setAttribute('aria-label','Global website reach');
-  section.style.cssText='padding:20px 0;text-align:center;border-top:1px solid var(--line,#ddd);';
-  section.innerHTML='<h3 style="margin:0 0 12px;font-size:1rem">Global Website Reach</h3><a href="https://www.visitordots.com/details/vd_p0e6FeMr9udc7eKC1K8PiwfB" target="_blank" rel="noopener"><img src="https://map.visitordots.com/vmap/80143327057090.png" alt="Visitor map" style="display:block;width:100%;max-width:420px;height:auto;border:0;margin:0 auto"></a><a href="https://www.visitordots.com/create?widget=map&amp;theme_key=white-gray-dots&amp;dot_color=blue&amp;dot_shape=circle&amp;flag_theme=light&amp;columns=4&amp;maximum=24&amp;layout=footer&amp;from=widget" target="_blank" rel="noopener" style="font-size:0.75rem">Get a free visitor map like this</a>';
-  footer.insertBefore(section,footer.querySelector('.foot.base'));
-})();
-
 const $=id=>document.getElementById(id);
 const paths={
  mail:"M2 5h20v14H2z M2 6l10 8 10-8",
