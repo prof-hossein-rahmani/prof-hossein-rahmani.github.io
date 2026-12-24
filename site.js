@@ -226,7 +226,8 @@ function setupResources() {
       paper.title = p.title;
       heading.append(paper);
       actions.className = 'actions';
-      actions.innerHTML = resourceLinks(p, false);
+      const projectRecord = {...p, supplement: undefined, appendix: undefined};
+      actions.innerHTML = resourceLinks(projectRecord, false);
       li.append(meta,heading,actions);
       list.append(li);
     }
