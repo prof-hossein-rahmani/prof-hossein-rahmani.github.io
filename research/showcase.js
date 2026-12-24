@@ -334,9 +334,7 @@
         ["TPAMI 2016","https://doi.org/10.1109/tpami.2016.2533389"],
         ["Figures and results","https://arxiv.org/pdf/1409.6813#page=10"],
         ["MATLAB","https://drive.google.com/file/d/1La-9AFKWbJ4MfjnVB0FxBlmWFBlNhXx5/view?usp=sharing"],
-        ["UWA3DII Skeleton","https://research.lancaster-university.uk/en/datasets/uwa3dii-dataset-skeleton/"],
-        ["UWA3DII Depth ROI","https://research.lancaster-university.uk/en/datasets/uwa3dii-dataset-depth-roi/"],
-        ["UWA3DII RGB","https://research.lancaster-university.uk/en/datasets/uwa3dii-dataset-rgb/"]]
+        ["UWA3DII Dataset", "https://huggingface.co/datasets/prof-hossein-rahmani/UWA3DII"]]
     });
   };
 })();
