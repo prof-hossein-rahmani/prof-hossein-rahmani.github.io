@@ -94,7 +94,7 @@
     <div class="rn-links">
       <a href="https://doi.org/10.1109/TPAMI.2017.2691768">Journal article ↗</a>
       <a href="https://www.crcv.ucf.edu/papers/07893732.pdf#page=2" class="rn-source">Figure 2 (PDF) ↗</a>
-      <a href="https://research.lancaster-university.uk/en/datasets/uwa3dii-dataset-rgb/">UWA3DII RGB ↗</a>
+      <a href="https://huggingface.co/datasets/prof-hossein-rahmani/UWA3DII">UWA3DII Dataset ↗</a>
     </div>`;
 
   const find = selector => dialog.querySelector(selector);
