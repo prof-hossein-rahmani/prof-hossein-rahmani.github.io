@@ -160,10 +160,10 @@ function projects(){const filter=$('grantRole').value;$('projects').innerHTML=gr
 $('grantRole').onchange=projects;projects();locate();
 
 /* Publication records are the single source for both sets of resource links. */
-function resourceEntries(p) {
+function resourceEntries(p, includeSupplementary = true) {
   const links = new Map();
-  if (p.supplement) links.set(p.supplement, p.supplement.endsWith('.zip') ? 'Supp. (ZIP)' : 'Supp. (PDF)');
-  if (p.appendix) links.set(p.appendix, p.appendixLabel || 'Appendix');
+  if (includeSupplementary && p.supplement) links.set(p.supplement, p.supplement.endsWith('.zip') ? 'Supp. (ZIP)' : 'Supp. (PDF)');
+  if (includeSupplementary && p.appendix) links.set(p.appendix, p.appendixLabel || 'Appendix');
 
   if (p.code) links.set(p.code, p.codeLabel || 'Code');
   if (p.project && !links.has(p.project)) links.set(p.project, p.projectLabel || 'Project page');
@@ -172,14 +172,14 @@ function resourceEntries(p) {
   return links;
 }
 
-function resourceSearchText(p) {
-  return [p.resourceName, ...resourceEntries(p).values(),
-    p.datasets ? 'dataset' : '', p.supplement || p.appendix ? 'supplementary material' : '',
+function resourceSearchText(p, includeSupplementary = true) {
+  return [p.resourceName, ...resourceEntries(p, includeSupplementary).values(),
+    p.datasets ? 'dataset' : '', includeSupplementary && (p.supplement || p.appendix) ? 'supplementary material' : '',
     p.datasets?.some(([name])=>name.includes('UWA3DII')) ? 'UWAII3D UWA 3D II' : ''].join(' ');
 }
 
-function resourceLinks(p) {
-  const links = resourceEntries(p);
+function resourceLinks(p, includeSupplementary = true) {
+  const links = resourceEntries(p, includeSupplementary);
   for (const child of publications.filter(q=>q.resourceGroup===p.id)) {
     for (const [label,url] of child.datasets || []) links.set(url,label);
   }
@@ -209,7 +209,7 @@ function setupResources() {
     const words = search.value.trim().toLowerCase().split(/\s+/);
     const matches = items.filter(p=>{
       const topics = p.resourceThemes || groups.map((g,i)=>g.some(t=>p.topics.includes(t)) ? i : -1);
-      const text = [resourceSearchText(p),p.title,p.authors,p.venue,p.year,distinction(p),p.codeLabel,p.projectLabel,p.code,p.project,
+      const text = [resourceSearchText(p, false),p.title,p.authors,p.venue,p.year,distinction(p),p.codeLabel,p.projectLabel,p.code,p.project,
         ...p.topics,...(p.resources || []).flat()].join(' ').toLowerCase();
       return (!active || topics.includes(active-1)) && words.every(w=>text.includes(w));
     });
@@ -226,7 +226,7 @@ function setupResources() {
       paper.title = p.title;
       heading.append(paper);
       actions.className = 'actions';
-      actions.innerHTML = resourceLinks(p);
+      actions.innerHTML = resourceLinks(p, false);
       li.append(meta,heading,actions);
       list.append(li);
     }
