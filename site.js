@@ -179,7 +179,11 @@ function resourceSearchText(p) {
 }
 
 function resourceLinks(p) {
-  return Array.from(resourceEntries(p), ([url,label]) => {
+  const links = resourceEntries(p);
+  for (const child of publications.filter(q=>q.resourceGroup===p.id)) {
+    for (const [label,url] of child.datasets || []) links.set(url,label);
+  }
+  return Array.from(links, ([url,label]) => {
     if (!/^https?:\/\//i.test(url)) return '';
     const a = document.createElement('a');
     a.href = url;
