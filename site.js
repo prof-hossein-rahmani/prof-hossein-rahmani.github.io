@@ -133,7 +133,7 @@ function render(reset=true){
  if(!n)$('results').innerHTML='<p>No papers match these filters. Try a different title, year or author.</p>';
  $('more').hidden=n<=limit;
 }
-for(const t of ['',...Object.keys(themeTopics)]){const b=document.createElement('button');b.textContent=t||'All topics';b.dataset.topic=t;b.onclick=()=>{window.researchGraphFilter=null;topic=t;render()};$('topics').append(b)}
+for(const t of Object.keys(themeTopics)){const b=document.createElement('button');b.textContent=t;b.dataset.topic=t;b.onclick=()=>{window.researchGraphFilter=null;topic=topic===t?'':t;render()};$('topics').append(b)}
 if(location.pathname==='/publications/'){const sub=document.createElement('select');sub.setAttribute('aria-label','Trustworthy AI subtopic');sub.add(new Option('All subtopics',''));Object.keys(graphSubtopics).forEach(t=>sub.add(new Option(t,t)));document.getElementById('year').before(sub);sub.onchange=()=>{window.researchGraphFilter=sub.value?new Set(graphSubtopics[sub.value]):null;render()};document.getElementById('reset').addEventListener('click',()=>{sub.value=''})}
 for(const el of [q,y,v,sort])el.oninput=()=>{if(el!==sort)window.researchGraphFilter=null;render()};
 function reset(t='',word=''){window.researchGraphThroughYear=null;window.dispatchEvent(new Event('publication-clear-filters'));window.researchGraphFilter=null;topic=t;q.value=word;y.value=v.value='';sort.value='recent';render()}
