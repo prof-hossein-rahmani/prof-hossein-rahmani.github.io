@@ -79,4 +79,4 @@ dialog{background:var(--page);color:var(--ink);width:min(90vw,660px);padding:25p
 #menu svg{pointer-events:none}
 
 /* Publication search: prioritise text search over venue selector. */
-@media (min-width: 761px){#publications .searchbar{grid-template-columns:minmax(0,1fr) 110px 110px 145px!important}#publications .searchbar #venue{width:100%;max-width:110px;text-overflow:ellipsis;padding-left:10px;padding-right:28px;background-position:right 8px center}#publications .searchbar .search input{width:100%;min-width:0;flex:1}}
+@media (min-width: 761px){#publications .searchbar{grid-template-columns:minmax(0,1fr) minmax(0,.3fr) minmax(0,.3fr) minmax(0,.4fr)!important}#publications .searchbar #venue{width:100%;max-width:100%;text-overflow:ellipsis;padding-left:10px;padding-right:28px;background-position:right 8px center}#publications .searchbar .search input{width:100%;min-width:0;flex:1}}
