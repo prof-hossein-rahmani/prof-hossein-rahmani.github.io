@@ -165,8 +165,8 @@ function resourceEntries(p, includeSupplementary = true) {
   if (includeSupplementary && p.supplement) links.set(p.supplement, p.supplement.endsWith('.zip') ? 'Supp. (ZIP)' : 'Supp. (PDF)');
   if (includeSupplementary && p.appendix) links.set(p.appendix, p.appendixLabel || 'Appendix');
 
+  if (p.project && p.project !== p.code) links.set(p.project, p.projectLabel || 'Project Page');
   if (p.code) links.set(p.code, p.codeLabel || 'Code');
-  if (p.project && !links.has(p.project)) links.set(p.project, p.projectLabel || 'Project page');
   for (const [label,url] of p.resources || []) links.set(url,label);
   for (const [label,url] of p.datasets || []) links.set(url,label);
   return links;
