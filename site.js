@@ -134,7 +134,6 @@ function render(reset=true){
  $('more').hidden=n<=limit;
 }
 for(const t of ['',...Object.keys(themeTopics)]){const b=document.createElement('button');b.textContent=t||'All topics';b.dataset.topic=t;b.onclick=()=>{window.researchGraphFilter=null;topic=t;render()};$('topics').append(b)}
-if(location.pathname==='/publications/'){const sub=document.createElement('select');sub.setAttribute('aria-label','Trustworthy AI subtopic');sub.add(new Option('All subtopics',''));Object.keys(graphSubtopics).forEach(t=>sub.add(new Option(t,t)));document.getElementById('year').before(sub);sub.onchange=()=>{window.researchGraphFilter=sub.value?new Set(graphSubtopics[sub.value]):null;render()};document.getElementById('reset').addEventListener('click',()=>{sub.value=''})}
 for(const el of [q,y,v,sort])el.oninput=()=>{if(el!==sort)window.researchGraphFilter=null;render()};
 function reset(t='',word=''){window.researchGraphThroughYear=null;window.dispatchEvent(new Event('publication-clear-filters'));window.researchGraphFilter=null;topic=t;q.value=word;y.value=v.value='';sort.value='recent';render()}
 function jump(t,word){if(location.pathname!='/publications/'){location.href='/publications/?topic='+encodeURIComponent(t||'')+'&q='+encodeURIComponent(word||'');return}reset(t,word);$('publications').scrollIntoView()}
