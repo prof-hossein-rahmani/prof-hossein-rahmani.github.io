@@ -81,7 +81,7 @@
 <div class="head"><h2>Publications</h2><a class="link" href="https://scholar.google.com/citations?user=zFyT_gwAAAAJ&amp;hl=en"><i data-i="scholar"></i>Full list on Google Scholar</a></div>
 
 <div id="topics" class="filters" role="group" aria-label="Choose a topic"></div>
-<style>@media (min-width: 761px){#publications .searchbar{grid-template-columns:minmax(0,1fr) auto minmax(0,140px) auto}#publications .searchbar #venue{width:100%;text-overflow:ellipsis}#publications .searchbar .search input{width:100%;min-width:0}}</style><div class="searchbar"><label class="search"><i data-i="search"></i><input type="search" id="query" placeholder="Search titles, authors, venues or resources" aria-label="Search titles, authors, venues or resources"></label>
+<style>@media (min-width: 761px){#publications .searchbar{grid-template-columns:minmax(0,1fr) auto minmax(0,140px) auto}#publications .searchbar #venue{width:100%;text-overflow:ellipsis}#publications .searchbar .search input{width:100%;min-width:0}}</style><style>#publications .searchbar select[aria-label="Trustworthy AI subtopic"]{display:none!important}</style><div class="searchbar"><label class="search"><i data-i="search"></i><input type="search" id="query" placeholder="Search titles, authors, venues or resources" aria-label="Search titles, authors, venues or resources"></label>
 <select id="year" aria-label="Publication year"><option value="">All years</option></select>
 <select id="venue" aria-label="Publication venue"><option value="">All venues</option></select>
 <select id="sort" aria-label="Sort results"><option value="recent">Newest first</option><option value="older">Oldest first</option><option value="alpha">Title A–Z</option></select></div>
@@ -304,7 +304,7 @@ svg.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY};svg.setPointerCapture(e.poi
 <div class="foot base"><span>© Hossein Rahmani</span><a href="https://www.lancaster.ac.uk/scc/about-us/people/hossein-rahmani">University profile</a><a href="https://research.lancaster-university.uk/en/persons/hossein-rahmani/">Research directory</a><a href="/">Back to top</a></div></div></footer>
 <dialog id="cite" aria-labelledby="citeTitle"><div class="head"><h3 id="citeTitle">BibTeX Citation</h3><button id="close" aria-label="Close"><i data-i="close"></i></button></div><textarea readonly aria-label="Citation text" rows="11"></textarea><div class="links"><button class="btn primary" id="copy"><i data-i="copy"></i>Copy citation</button><button class="btn" id="save">Download .bib</button></div></dialog>
 <div id="toast" role="status"></div>
-<script src="publications.js?v=diffpose-image-code-20261225"></script><script src="site.js?v=restore-all-topics-20261225"></script><script src="wave.js"></script>
+<script src="publications.js?v=diffpose-image-code-20261225"></script><script src="site.js?v=remove-subtopics-20261225"></script><script src="wave.js"></script>
 <script>
 (function(){
 const descriptions=['Privacy-preserving multimodal AI, intellectual property protection, adversarial robustness and multi-agent AI security.','Image and video generation, diffusion models, vision-language models and multimodal reasoning.','Human action understanding, sign language translation, 3D pose estimation and scene perception.'];
